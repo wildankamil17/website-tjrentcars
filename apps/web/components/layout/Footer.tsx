@@ -137,6 +137,7 @@ export function Footer() {
                 { label: "Katalog Armada", href: "/mobil" },
                 { label: "Formulir Booking", href: "/booking" },
                 { label: "Tentang TJ Rentcar", href: "/tentang-kami" },
+                { label: "Ulasan Pelanggan", href: "/ulasan" },
                 { label: "Syarat & Ketentuan", href: "/syarat-ketentuan" },
                 { label: "Kebijakan Privasi", href: "/kebijakan-privasi" },
                 { label: "Artikel & Panduan", href: "/artikel" },

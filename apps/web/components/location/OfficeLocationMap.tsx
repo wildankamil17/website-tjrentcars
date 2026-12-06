@@ -12,6 +12,7 @@ interface OfficeLocationMapProps {
 
 // Default coordinates for Jl. Muara 2, Tanjung Barat, Jagakarsa, Jakarta Selatan
 const DEFAULT_OFFICE_COORDS = { lat: -6.3062, lng: 106.8396 };
+const OFFICIAL_GOOGLE_MAPS_URL = "https://maps.app.goo.gl/z2ZCKKCKM9ZP64tQ9";
 
 export function OfficeLocationMap({
   address = "Jl. Muara 2 RT02/03 No.24 Tanjung Barat, Jagakarsa, Jakarta Selatan",
@@ -30,9 +31,7 @@ export function OfficeLocationMap({
 
   const googleMapsUrl = coordinates
     ? `https://www.google.com/maps/search/?api=1&query=${coords.lat},${coords.lng}`
-    : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-        address || "Jl. Muara 2 Tanjung Barat Jagakarsa Jakarta Selatan"
-      )}`;
+    : OFFICIAL_GOOGLE_MAPS_URL;
 
   useEffect(() => {
     if (!containerRef.current) return;
