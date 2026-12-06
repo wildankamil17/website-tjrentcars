@@ -114,7 +114,7 @@ export default async function HomePage() {
                 </div>
                 <div className="flex items-center gap-2">
                   <MapPin className="w-4 h-4 text-gold-400 shrink-0" aria-hidden="true" />
-                  <span>Pin titik jemput Google Maps</span>
+                  <span>Pin titik jemput lewat peta</span>
                 </div>
               </div>
             </div>
@@ -442,7 +442,7 @@ export default async function HomePage() {
               {
                 num: "2",
                 title: "Tentukan Titik di Peta",
-                desc: "Pilih tanggal sewa dan tandai lokasi jemput lewat Google Maps.",
+                desc: "Pilih tanggal sewa dan tandai lokasi jemput lewat peta.",
               },
               {
                 num: "3",

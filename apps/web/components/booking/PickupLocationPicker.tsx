@@ -1,14 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { MapPin, Crosshair, ExternalLink, Loader2, Map as MapIcon } from "lucide-react";
-
-declare global {
-  interface Window {
-    google?: any;
-    __tjGoogleMapsPromise?: Promise<void>;
-  }
-}
+import {
+  MapPin,
+  Crosshair,
+  ExternalLink,
+  Loader2,
+  Map as MapIcon,
+  Search,
+} from "lucide-react";
+import "leaflet/dist/leaflet.css";
 
 export interface PickupLocationCoords {
   lat: number;
@@ -22,6 +23,13 @@ interface PickupLocationPickerProps {
   error?: string;
   coords: PickupLocationCoords | null;
   onCoordsChange: (coords: PickupLocationCoords | null) => void;
+}
+
+interface NominatimResult {
+  place_id: number;
+  display_name: string;
+  lat: string;
+  lon: string;
 }
 
 const JAKARTA_CENTER: PickupLocationCoords = { lat: -6.2088, lng: 106.8456 };
@@ -53,44 +61,6 @@ const JAKARTA_PRESETS: Array<{
   },
 ];
 
-function loadGoogleMapsScript(apiKey: string): Promise<void> {
-  if (typeof window === "undefined") {
-    return Promise.reject(new Error("Browser only"));
-  }
-  if (window.google?.maps?.places) {
-    return Promise.resolve();
-  }
-  if (window.__tjGoogleMapsPromise) {
-    return window.__tjGoogleMapsPromise;
-  }
-
-  window.__tjGoogleMapsPromise = new Promise<void>((resolve, reject) => {
-    const existing = document.querySelector<HTMLScriptElement>(
-      'script[data-tj-google-maps="true"]'
-    );
-    if (existing) {
-      existing.addEventListener("load", () => resolve());
-      existing.addEventListener("error", () =>
-        reject(new Error("Gagal memuat Google Maps"))
-      );
-      return;
-    }
-
-    const script = document.createElement("script");
-    script.dataset.tjGoogleMaps = "true";
-    script.src = `https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(
-      apiKey
-    )}&libraries=places&language=id&region=ID`;
-    script.async = true;
-    script.defer = true;
-    script.onload = () => resolve();
-    script.onerror = () => reject(new Error("Gagal memuat Google Maps"));
-    document.head.appendChild(script);
-  });
-
-  return window.__tjGoogleMapsPromise;
-}
-
 function clampAddress(text: string): string {
   const cleaned = text.replace(/\s+/g, " ").trim();
   return cleaned.length > 200 ? cleaned.slice(0, 197).trim() + "..." : cleaned;
@@ -104,145 +74,145 @@ export function PickupLocationPicker({
   coords,
   onCoordsChange,
 }: PickupLocationPickerProps) {
-  const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY?.trim() || "";
   const [showMap, setShowMap] = useState(false);
-  const [mapsReady, setMapsReady] = useState(false);
-  const [mapsError, setMapsError] = useState<string | null>(null);
   const [locating, setLocating] = useState(false);
+  const [geocoding, setGeocoding] = useState(false);
+  const [mapNotice, setMapNotice] = useState<string | null>(null);
 
-  const inputRef = useRef<HTMLInputElement>(null);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [searching, setSearching] = useState(false);
+  const [searchResults, setSearchResults] = useState<NominatimResult[]>([]);
+
   const mapContainerRef = useRef<HTMLDivElement>(null);
   const mapInstanceRef = useRef<any>(null);
   const markerRef = useRef<any>(null);
-  const geocoderRef = useRef<any>(null);
 
-  const reverseGeocode = (pos: PickupLocationCoords) => {
-    if (!geocoderRef.current) return;
-    geocoderRef.current.geocode({ location: pos }, (results: any, status: string) => {
-      if (status === "OK" && Array.isArray(results) && results[0]?.formatted_address) {
-        onChange(clampAddress(results[0].formatted_address));
+  const onChangeRef = useRef(onChange);
+  const onCoordsChangeRef = useRef(onCoordsChange);
+  onChangeRef.current = onChange;
+  onCoordsChangeRef.current = onCoordsChange;
+
+  const reverseGeocode = async (pos: PickupLocationCoords) => {
+    setGeocoding(true);
+    try {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${pos.lat}&lon=${pos.lng}&accept-language=id`
+      );
+      if (!res.ok) return;
+      const data = await res.json();
+      if (data?.display_name) {
+        onChangeRef.current(clampAddress(data.display_name));
       }
-    });
+    } catch {
+      // Keep manual address editable if geocoding request fails
+    } finally {
+      setGeocoding(false);
+    }
   };
 
   const movePinTo = (pos: PickupLocationCoords, shouldReverseGeocode: boolean) => {
-    onCoordsChange(pos);
+    onCoordsChangeRef.current(pos);
     if (mapInstanceRef.current && markerRef.current) {
-      mapInstanceRef.current.panTo(pos);
-      mapInstanceRef.current.setZoom(16);
-      markerRef.current.setPosition(pos);
+      mapInstanceRef.current.setView([pos.lat, pos.lng], 16, { animate: true });
+      markerRef.current.setLatLng([pos.lat, pos.lng]);
     }
     if (shouldReverseGeocode) {
-      reverseGeocode(pos);
+      void reverseGeocode(pos);
     }
   };
 
-  // Load Google Maps Places Autocomplete on the address input when API key exists
+  // Initialize Leaflet map lazily when the drawer opens
   useEffect(() => {
-    if (!apiKey) return;
+    if (!showMap || !mapContainerRef.current) return;
     let cancelled = false;
 
-    loadGoogleMapsScript(apiKey)
-      .then(() => {
-        if (cancelled || !window.google?.maps) return;
-        setMapsReady(true);
-        setMapsError(null);
+    const initMap = async () => {
+      const L = (await import("leaflet")).default;
+      if (cancelled || !mapContainerRef.current) return;
 
-        if (!geocoderRef.current) {
-          geocoderRef.current = new window.google.maps.Geocoder();
-        }
+      if (mapInstanceRef.current) {
+        mapInstanceRef.current.invalidateSize();
+        return;
+      }
 
-        if (inputRef.current && window.google.maps.places) {
-          const autocomplete = new window.google.maps.places.Autocomplete(
-            inputRef.current,
-            {
-              componentRestrictions: { country: "id" },
-              fields: ["formatted_address", "geometry", "name"],
-            }
-          );
+      const startPos = coords || JAKARTA_CENTER;
 
-          autocomplete.addListener("place_changed", () => {
-            const place = autocomplete.getPlace();
-            const addressText =
-              place?.formatted_address || place?.name || inputRef.current?.value || "";
-            if (addressText) {
-              onChange(clampAddress(addressText));
-            }
-            const loc = place?.geometry?.location;
-            if (loc) {
-              const nextCoords = { lat: loc.lat(), lng: loc.lng() };
-              movePinTo(nextCoords, false);
-            }
-          });
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setMapsError(
-            "Google Maps gagal dimuat. Periksa API Key atau koneksi internet Anda."
-          );
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [apiKey]);
-
-  // Initialize interactive map when drawer is opened and Google Maps script is ready
-  useEffect(() => {
-    if (!showMap || !mapsReady || !mapContainerRef.current || !window.google?.maps) {
-      return;
-    }
-
-    const startPos = coords || JAKARTA_CENTER;
-
-    if (!mapInstanceRef.current) {
-      const map = new window.google.maps.Map(mapContainerRef.current, {
-        center: startPos,
+      const map = L.map(mapContainerRef.current, {
+        center: [startPos.lat, startPos.lng],
         zoom: coords ? 16 : 12,
-        mapTypeControl: false,
-        streetViewControl: false,
-        fullscreenControl: true,
       });
 
-      const marker = new window.google.maps.Marker({
-        position: startPos,
-        map,
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap contributors",
+        maxZoom: 19,
+      }).addTo(map);
+
+      const pinIcon = L.divIcon({
+        className: "tj-map-pin",
+        html: `<div style="width:28px;height:28px;border-radius:9999px;background:#0b0c0e;border:3px solid #ba9135;box-shadow:0 3px 10px rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;"><div style="width:8px;height:8px;border-radius:9999px;background:#ffffff;"></div></div>`,
+        iconSize: [28, 28],
+        iconAnchor: [14, 14],
+      });
+
+      const marker = L.marker([startPos.lat, startPos.lng], {
         draggable: true,
-        title: "Titik Penjemputan TJ Rentcar",
-      });
+        icon: pinIcon,
+      }).addTo(map);
 
-      map.addListener("click", (e: any) => {
-        if (!e?.latLng) return;
-        const pos = { lat: e.latLng.lat(), lng: e.latLng.lng() };
+      map.on("click", (e: any) => {
+        const pos = {
+          lat: Number(e.latlng.lat.toFixed(6)),
+          lng: Number(e.latlng.lng.toFixed(6)),
+        };
+        setMapNotice(null);
         movePinTo(pos, true);
       });
 
-      marker.addListener("dragend", (e: any) => {
-        if (!e?.latLng) return;
-        const pos = { lat: e.latLng.lat(), lng: e.latLng.lng() };
+      marker.on("dragend", () => {
+        const ll = marker.getLatLng();
+        const pos = {
+          lat: Number(ll.lat.toFixed(6)),
+          lng: Number(ll.lng.toFixed(6)),
+        };
+        setMapNotice(null);
         movePinTo(pos, true);
       });
 
       mapInstanceRef.current = map;
       markerRef.current = marker;
-    } else if (coords) {
-      mapInstanceRef.current.panTo(coords);
-      markerRef.current?.setPosition(coords);
-    }
+
+      setTimeout(() => {
+        if (!cancelled) map.invalidateSize();
+      }, 150);
+    };
+
+    void initMap();
+
+    return () => {
+      cancelled = true;
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [showMap, mapsReady]);
+  }, [showMap]);
+
+  // Cleanup map instance on component unmount
+  useEffect(() => {
+    return () => {
+      if (mapInstanceRef.current) {
+        mapInstanceRef.current.remove();
+        mapInstanceRef.current = null;
+        markerRef.current = null;
+      }
+    };
+  }, []);
 
   const handleUseCurrentLocation = () => {
     if (!navigator.geolocation) {
-      setMapsError("Browser Anda tidak mendukung deteksi lokasi GPS.");
+      setMapNotice("Browser Anda tidak mendukung deteksi lokasi GPS.");
       return;
     }
 
     setLocating(true);
-    setMapsError(null);
+    setMapNotice(null);
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const nextPos = {
@@ -251,16 +221,11 @@ export function PickupLocationPicker({
         };
         setShowMap(true);
         movePinTo(nextPos, true);
-        if (!apiKey) {
-          onChange(
-            clampAddress(`Titik GPS (${nextPos.lat}, ${nextPos.lng}), Jakarta`)
-          );
-        }
         setLocating(false);
       },
       () => {
-        setMapsError(
-          "Izin lokasi ditolak atau tidak tersedia. Silakan ketik alamat atau pilih titik di peta."
+        setMapNotice(
+          "Izin lokasi ditolak atau tidak tersedia. Silakan cari alamat atau klik langsung di peta."
         );
         setLocating(false);
       },
@@ -268,9 +233,50 @@ export function PickupLocationPicker({
     );
   };
 
+  const handleMapSearch = async () => {
+    const q = searchQuery.trim();
+    if (q.length < 3) {
+      setMapNotice("Masukkan minimal 3 huruf untuk mencari lokasi di peta.");
+      return;
+    }
+
+    setSearching(true);
+    setMapNotice(null);
+    try {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/search?format=jsonv2&countrycodes=id&limit=5&accept-language=id&q=${encodeURIComponent(
+          q
+        )}`
+      );
+      if (!res.ok) throw new Error("Search failed");
+      const data: NominatimResult[] = await res.json();
+      setSearchResults(data);
+      if (data.length === 0) {
+        setMapNotice(
+          "Lokasi tidak ditemukan. Coba tambah nama jalan atau wilayah Jakarta."
+        );
+      }
+    } catch {
+      setMapNotice("Pencarian peta gagal. Silakan klik titik langsung di peta.");
+    } finally {
+      setSearching(false);
+    }
+  };
+
+  const handleSelectSearchResult = (item: NominatimResult) => {
+    const pos = {
+      lat: Number(parseFloat(item.lat).toFixed(6)),
+      lng: Number(parseFloat(item.lon).toFixed(6)),
+    };
+    onChange(clampAddress(item.display_name));
+    movePinTo(pos, false);
+    setSearchResults([]);
+  };
+
   const handlePresetClick = (preset: (typeof JAKARTA_PRESETS)[number]) => {
     onChange(preset.address);
     movePinTo(preset.coords, false);
+    setMapNotice(null);
   };
 
   const inputClass = `w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border text-sm text-brand-950 bg-brand-50 focus:bg-white placeholder:text-brand-400 transition-colors ${
@@ -297,9 +303,15 @@ export function PickupLocationPicker({
             className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-lg border border-brand-200 bg-white hover:border-brand-950 hover:bg-brand-50 text-xs font-semibold text-brand-950 transition-colors disabled:opacity-50"
           >
             {locating ? (
-              <Loader2 className="w-3.5 h-3.5 animate-spin text-gold-600" aria-hidden="true" />
+              <Loader2
+                className="w-3.5 h-3.5 animate-spin text-gold-600"
+                aria-hidden="true"
+              />
             ) : (
-              <Crosshair className="w-3.5 h-3.5 text-gold-700" aria-hidden="true" />
+              <Crosshair
+                className="w-3.5 h-3.5 text-gold-700"
+                aria-hidden="true"
+              />
             )}
             <span>Lokasi Saya</span>
           </button>
@@ -315,13 +327,12 @@ export function PickupLocationPicker({
             }`}
           >
             <MapIcon className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>{showMap ? "Tutup Peta" : "Pilih Lewat Google Maps"}</span>
+            <span>{showMap ? "Tutup Peta" : "Pilih Lewat Peta"}</span>
           </button>
         </div>
       </div>
 
       <input
-        ref={inputRef}
         id="pickupLocation"
         name="pickupLocation"
         type="text"
@@ -332,22 +343,18 @@ export function PickupLocationPicker({
         autoComplete="street-address"
         aria-invalid={Boolean(error)}
         aria-describedby={error ? "pickupLocation-error" : "pickupLocation-hint"}
-        placeholder="Cari nama hotel, gedung, stasiun, atau jalan di Jakarta..."
+        placeholder="Tulis alamat penjemputan, nama hotel, atau gedung di Jakarta..."
         className={inputClass}
       />
 
       {error ? (
-        <p
-          id="pickupLocation-error"
-          className="text-xs font-medium text-red-700"
-        >
+        <p id="pickupLocation-error" className="text-xs font-medium text-red-700">
           {error}
         </p>
       ) : (
         <p id="pickupLocation-hint" className="text-xs text-brand-500">
-          {apiKey
-            ? "Ketik untuk saran alamat otomatis dari Google Maps, atau pilih langsung titik pin di peta."
-            : "Ketik alamat lengkap atau pilih titik penjemputan populer Jakarta di bawah."}
+          Ketik alamat lengkap, pilih titik populer, atau buka peta untuk menandai
+          lokasi jemput.
         </p>
       )}
 
@@ -363,7 +370,10 @@ export function PickupLocationPicker({
             onClick={() => handlePresetClick(preset)}
             className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-brand-200 bg-brand-50 hover:border-brand-950 hover:bg-white text-xs font-medium text-brand-800 transition-colors"
           >
-            <MapPin className="w-3 h-3 text-gold-700 shrink-0" aria-hidden="true" />
+            <MapPin
+              className="w-3 h-3 text-gold-700 shrink-0"
+              aria-hidden="true"
+            />
             <span>{preset.label}</span>
           </button>
         ))}
@@ -373,12 +383,16 @@ export function PickupLocationPicker({
       {coords && (
         <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-950">
           <div className="flex items-center gap-2 tabular-nums">
-            <MapPin className="w-4 h-4 text-emerald-700 shrink-0" aria-hidden="true" />
+            <MapPin
+              className="w-4 h-4 text-emerald-700 shrink-0"
+              aria-hidden="true"
+            />
             <span>
               Titik peta tersimpan:{" "}
               <strong>
                 {coords.lat.toFixed(5)}, {coords.lng.toFixed(5)}
               </strong>
+              {geocoding ? " (mengambil alamat...)" : ""}
             </span>
           </div>
           <a
@@ -393,43 +407,78 @@ export function PickupLocationPicker({
         </div>
       )}
 
-      {/* Interactive Google Maps Panel */}
+      {/* Interactive OpenStreetMap + Leaflet Drawer */}
       {showMap && (
-        <div className="rounded-xl border border-brand-200 overflow-hidden bg-brand-50">
-          {!apiKey ? (
-            <div className="p-5 text-xs text-brand-700 space-y-2">
-              <p className="font-semibold text-brand-950">
-                API Key Google Maps belum dikonfigurasi
-              </p>
-              <p className="leading-relaxed">
-                Tambahkan{" "}
-                <code className="px-1.5 py-0.5 rounded bg-white border border-brand-200 font-mono text-[11px]">
-                  NEXT_PUBLIC_GOOGLE_MAPS_API_KEY
-                </code>{" "}
-                di <code className="font-mono text-[11px]">apps/web/.env.local</code>{" "}
-                (dengan Maps JavaScript API &amp; Places API aktif) agar peta
-                interaktif dan autocomplete Google tampil langsung di sini.
-              </p>
+        <div className="rounded-xl border border-brand-200 overflow-hidden bg-white">
+          <div className="p-3 bg-brand-950 text-white space-y-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span>
+                Klik pada peta atau geser pin untuk menentukan titik penjemputan.
+              </span>
+              <span className="text-gold-300 font-medium">Peta Interaktif</span>
             </div>
-          ) : mapsError ? (
-            <div className="p-5 text-xs text-red-800 bg-red-50">
-              {mapsError}
-            </div>
-          ) : (
-            <div>
-              <div className="px-4 py-2.5 bg-brand-950 text-white text-xs flex flex-wrap items-center justify-between gap-2">
-                <span>
-                  Klik pada peta atau geser pin merah untuk menentukan titik
-                  jemput.
-                </span>
-                <span className="text-gold-300 font-medium">Google Maps</span>
-              </div>
-              <div
-                ref={mapContainerRef}
-                className="w-full h-[280px] sm:h-[320px] bg-brand-100"
+
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    void handleMapSearch();
+                  }
+                }}
+                placeholder="Cari hotel, jalan, stasiun, atau area di Jakarta..."
+                aria-label="Cari lokasi di peta"
+                className="flex-1 min-h-[38px] px-3 py-1.5 rounded-lg bg-brand-900 border border-brand-700 text-xs text-white placeholder:text-brand-400 focus:border-gold-400"
               />
+              <button
+                type="button"
+                onClick={() => void handleMapSearch()}
+                disabled={searching}
+                className="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-brand-950 text-xs font-bold transition-colors disabled:opacity-50"
+              >
+                {searching ? (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Search className="w-3.5 h-3.5" aria-hidden="true" />
+                )}
+                <span>Cari</span>
+              </button>
+            </div>
+          </div>
+
+          {mapNotice && (
+            <div className="px-3.5 py-2 bg-amber-50 border-b border-amber-200 text-xs text-amber-950">
+              {mapNotice}
             </div>
           )}
+
+          {searchResults.length > 0 && (
+            <ul className="divide-y divide-brand-100 border-b border-brand-200 bg-brand-50 max-h-44 overflow-y-auto">
+              {searchResults.map((item) => (
+                <li key={item.place_id}>
+                  <button
+                    type="button"
+                    onClick={() => handleSelectSearchResult(item)}
+                    className="w-full text-left px-3.5 py-2.5 text-xs text-brand-900 hover:bg-white flex items-start gap-2 transition-colors"
+                  >
+                    <MapPin
+                      className="w-3.5 h-3.5 text-gold-700 shrink-0 mt-0.5"
+                      aria-hidden="true"
+                    />
+                    <span className="line-clamp-2">{item.display_name}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <div
+            ref={mapContainerRef}
+            className="w-full h-[290px] sm:h-[330px] bg-brand-100 z-0"
+          />
         </div>
       )}
     </div>
