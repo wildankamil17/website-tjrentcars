@@ -1,0 +1,21 @@
+# TJ Rentcar (PT. TJB Nusantara Rental Car)
+
+> Layanan rental mobil di Jakarta Selatan dengan pilihan sewa dengan sopir, lepas kunci (dengan verifikasi KTP & SIM), paket harian, mingguan, bulanan, antar jemput bandara, dan perjalanan luar kota.
+
+## Informasi Usaha
+- **Nama Usaha:** TJ Rentcar (PT. TJB Nusantara Rental Car)
+- **Alamat Pool:** Jl. Muara 2 RT02/03 No.24 Tanjung Barat, Jagakarsa, Jakarta Selatan
+- **Area Layanan:** Jakarta Pusat, Jakarta Selatan, Jakarta Barat, Jakarta Timur, Jakarta Utara & perjalanan luar kota dari Jakarta
+- **WhatsApp:** +62 896-5519-5880
+- **Email:** tjrentcarjakarta@gmail.com
+- **Google Maps:** https://maps.app.goo.gl/z2ZCKKCKM9ZP64tQ9
+
+## Halaman Utama
+- `/`: Beranda & ringkasan armada
+- `/mobil`: Katalog lengkap mobil matic beserta tarif harian, mingguan, bulanan
+- `/layanan`: Daftar skema layanan (dengan sopir, lepas kunci, harian, mingguan, bulanan, bandara, luar kota)
+- `/booking`: Formulir reservasi online & pilih titik jemput
+- `/ulasan`: Ulasan pelanggan & profil Google Maps resmi
+- `/artikel`: Artikel & panduan sewa mobil Jakarta
+- `/tentang-kami`: Profil usaha & pimpinan operasional
+- `/kontak`: Informasi kontak, alamat, dan peta lokasi pool

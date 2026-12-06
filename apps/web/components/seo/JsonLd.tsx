@@ -57,14 +57,26 @@ export function JsonLd({ settings, breadcrumbs, article }: JsonLdProps) {
       };
     }
 
+    autoRentalSchema.sameAs = [
+      "https://www.instagram.com/tjrentcar",
+      "https://www.tiktok.com/@tjrentcar",
+      "https://maps.app.goo.gl/z2ZCKKCKM9ZP64tQ9",
+    ];
+
     schemas.push(autoRentalSchema);
 
     // 2. WebSite Schema
     schemas.push({
       "@context": "https://schema.org",
       "@type": "WebSite",
+      "@id": `${siteUrl}/#website`,
       name: businessName,
       url: siteUrl,
+      potentialAction: {
+        "@type": "SearchAction",
+        target: `${siteUrl}/mobil?q={search_term_string}`,
+        "query-input": "required name=search_term_string",
+      },
     });
   }
 

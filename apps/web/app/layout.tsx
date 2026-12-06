@@ -42,14 +42,23 @@ export const metadata: Metadata = {
     url: siteUrl,
     title: "Rental Mobil Jakarta | TJ Rentcar",
     description:
-      "Layanan rental mobil Jakarta dengan sopir dan lepas kunci untuk sewa harian, mingguan, bulanan, dan antar jemput bandara.",
+      "Rental mobil Jakarta dengan sopir dan lepas kunci. Paket harian, mingguan, bulanan, & antar jemput bandara.",
     siteName: "TJ Rentcar",
+    images: [
+      {
+        url: "/brand/tj-rentcar-logo.jpeg",
+        width: 800,
+        height: 800,
+        alt: "TJ Rentcar - Rental Mobil Jakarta",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: "Rental Mobil Jakarta | TJ Rentcar",
     description:
-      "Layanan rental mobil Jakarta dengan sopir dan lepas kunci untuk sewa harian, mingguan, bulanan, dan antar jemput bandara.",
+      "Rental mobil Jakarta dengan sopir dan lepas kunci. Paket harian, mingguan, bulanan, & antar jemput bandara.",
+    images: ["/brand/tj-rentcar-logo.jpeg"],
   },
   robots: {
     index: true,

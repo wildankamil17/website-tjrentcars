@@ -97,6 +97,36 @@ export function Footer() {
                   </dd>
                 </div>
               )}
+
+              <div>
+                <dt className="text-xs text-brand-300">Media Sosial &amp; Maps</dt>
+                <dd className="mt-1 flex flex-wrap gap-3 text-xs font-medium">
+                  <a
+                    href="https://www.instagram.com/tjrentcar"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-white hover:text-gold-300 transition-colors"
+                  >
+                    Instagram @tjrentcar
+                  </a>
+                  <a
+                    href="https://www.tiktok.com/@tjrentcar"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-white hover:text-gold-300 transition-colors"
+                  >
+                    TikTok @tjrentcar
+                  </a>
+                  <a
+                    href="https://maps.app.goo.gl/z2ZCKKCKM9ZP64tQ9"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-gold-300 hover:text-gold-200 transition-colors"
+                  >
+                    Google Maps
+                  </a>
+                </dd>
+              </div>
             </dl>
           </div>
 

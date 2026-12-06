@@ -25,7 +25,7 @@ import {
 export const metadata: Metadata = {
   title: "Rental Mobil Jakarta | TJ Rentcar",
   description:
-    "Rental mobil Jakarta dengan sopir dan lepas kunci dari TJ Rentcar. Pilihan sewa harian, mingguan, bulanan, antar jemput bandara, dan perjalanan luar kota.",
+    "Rental mobil Jakarta dengan sopir dan lepas kunci. Paket harian, mingguan, bulanan, antar jemput bandara & luar kota.",
   alternates: {
     canonical: "/",
   },
