@@ -17,6 +17,10 @@ import { OfficeLocationMap } from "@/components/location/OfficeLocationMap";
 import { Vehicle, ServiceItem, FAQ, Article, SiteSettings } from "@/types";
 import { buildWhatsAppLink, formatDate, formatRupiah } from "@/lib/formatters";
 import { getAssetUrl } from "@/lib/asset-url";
+import {
+  GOOGLE_MAPS_PROFILE,
+  GOOGLE_MAPS_REVIEWS,
+} from "@/lib/google-reviews";
 
 export const metadata: Metadata = {
   title: "Rental Mobil Jakarta | TJ Rentcar",
@@ -641,6 +645,12 @@ export default async function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
             <div>
+              <div className="inline-flex items-center gap-2 text-xs font-bold text-gold-700 mb-2">
+                <Star className="w-4 h-4 fill-gold-500 text-gold-500" aria-hidden="true" />
+                <span>
+                  Rating {GOOGLE_MAPS_PROFILE.rating} / 5 ({GOOGLE_MAPS_PROFILE.totalReviews} Ulasan Google Maps)
+                </span>
+              </div>
               <RevealText
                 as="h2"
                 className="font-display tj-display-section font-bold text-brand-950"
@@ -648,19 +658,19 @@ export default async function HomePage() {
                 Ulasan Pelanggan TJ Rentcar
               </RevealText>
               <p className="text-sm text-brand-600 mt-1.5">
-                Pengalaman penyewa di Jakarta serta profil ulasan resmi kami di
-                Google Maps.
+                Ulasan asli penyewa dari profil Google Maps resmi TJ Rent Car
+                Tanjung Barat, Jakarta Selatan.
               </p>
             </div>
             <div className="flex flex-wrap gap-3 shrink-0">
               <a
-                href="https://maps.app.goo.gl/z2ZCKKCKM9ZP64tQ9"
+                href={GOOGLE_MAPS_PROFILE.url}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-lg bg-gold-500 hover:bg-gold-400 text-brand-950 text-xs font-bold transition-colors"
               >
                 <MapPin className="w-4 h-4" aria-hidden="true" />
-                Ulasan di Google Maps
+                Lihat Semua di Google Maps
               </a>
               <Link
                 href="/ulasan"
@@ -672,12 +682,37 @@ export default async function HomePage() {
             </div>
           </div>
 
-          {testimonials.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {testimonials.slice(0, 6).map((item) => (
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {(testimonials.length > 0
+              ? [
+                  ...testimonials.map((t) => ({
+                    id: t.id,
+                    customerName: t.customerName,
+                    rating: t.rating ?? 5,
+                    review: t.review,
+                    meta: "Pelanggan TJ Rentcar",
+                  })),
+                  ...GOOGLE_MAPS_REVIEWS.map((g) => ({
+                    id: g.id,
+                    customerName: g.customerName,
+                    rating: g.rating,
+                    review: g.review,
+                    meta: `Google Maps • ${g.relativeTime}`,
+                  })),
+                ]
+              : GOOGLE_MAPS_REVIEWS.map((g) => ({
+                  id: g.id,
+                  customerName: g.customerName,
+                  rating: g.rating,
+                  review: g.review,
+                  meta: `Google Maps • ${g.relativeTime}`,
+                }))
+            )
+              .slice(0, 6)
+              .map((item) => (
                 <article
                   key={item.id}
-                  className="bg-white rounded-xl border border-brand-200 p-6 flex flex-col justify-between gap-4 shadow-sm"
+                  className="bg-white rounded-xl border border-brand-200 hover:border-gold-500 transition-colors p-6 flex flex-col justify-between gap-4 shadow-sm"
                 >
                   <div className="space-y-3">
                     {item.rating && item.rating > 0 ? (
@@ -698,35 +733,17 @@ export default async function HomePage() {
                       &ldquo;{item.review}&rdquo;
                     </p>
                   </div>
-                  <p className="text-xs font-bold text-brand-950 pt-3 border-t border-brand-100">
-                    {item.customerName}
-                  </p>
+                  <div className="pt-3 border-t border-brand-100 flex items-center justify-between gap-2">
+                    <p className="text-xs font-bold text-brand-950">
+                      {item.customerName}
+                    </p>
+                    <span className="text-[11px] font-medium text-brand-500">
+                      {item.meta}
+                    </span>
+                  </div>
                 </article>
               ))}
-            </div>
-          ) : (
-            <div className="bg-white rounded-xl border border-brand-200 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5 shadow-sm">
-              <div className="space-y-1.5 max-w-xl">
-                <p className="font-display text-base sm:text-lg font-bold text-brand-950">
-                  Lihat Ulasan Langsung di Google Maps Resmi TJ Rentcar
-                </p>
-                <p className="text-xs sm:text-sm text-brand-600 leading-relaxed">
-                  Pelanggan dapat membaca ulasan asli maupun membagikan
-                  pengalaman sewa mobil Jakarta langsung melalui Google Maps
-                  TJ Rentcar.
-                </p>
-              </div>
-              <a
-                href="https://maps.app.goo.gl/z2ZCKKCKM9ZP64tQ9"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-lg bg-brand-950 hover:bg-brand-800 text-white text-xs sm:text-sm font-semibold transition-colors shrink-0"
-              >
-                Buka Google Maps
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </a>
-            </div>
-          )}
+          </div>
         </div>
       </section>
 

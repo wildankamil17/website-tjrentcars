@@ -3,6 +3,10 @@ import { Metadata } from "next";
 import { ExternalLink, MapPin, MessageSquarePlus, Star } from "lucide-react";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { RevealText } from "@/components/ui/RevealText";
+import {
+  GOOGLE_MAPS_PROFILE,
+  GOOGLE_MAPS_REVIEWS,
+} from "@/lib/google-reviews";
 
 export const metadata: Metadata = {
   title: "Ulasan Pelanggan & Google Maps | TJ Rentcar Jakarta",
@@ -92,31 +96,29 @@ export default async function UlasanPage() {
         <section className="rounded-xl border border-brand-200 bg-brand-50 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2 max-w-2xl">
             <div className="inline-flex items-center gap-2 text-xs font-semibold text-gold-700">
-              <MapPin className="w-4 h-4" aria-hidden="true" />
-              Google Maps Resmi TJ Rentcar
+              <Star className="w-4 h-4 fill-gold-500 text-gold-500" aria-hidden="true" />
+              Rating {GOOGLE_MAPS_PROFILE.rating} / 5 ({GOOGLE_MAPS_PROFILE.totalReviews} Ulasan Google Maps)
             </div>
             <h2 className="font-display text-xl sm:text-2xl font-bold text-brand-950">
-              Baca &amp; Bagikan Pengalaman Sewa Anda di Google Maps
+              {GOOGLE_MAPS_PROFILE.name} &mdash; Ulasan Google Maps Resmi
             </h2>
             <p className="text-sm text-brand-600 leading-relaxed">
-              Seluruh ulasan publik dan rute menuju pool kami di Jl. Muara 2
-              RT02/03 No.24 Tanjung Barat, Jagakarsa, Jakarta Selatan tersedia
-              langsung di Google Maps.
+              {GOOGLE_MAPS_PROFILE.address}
             </p>
           </div>
 
           <div className="flex flex-wrap gap-3 shrink-0">
             <a
-              href={GOOGLE_MAPS_URL}
+              href={GOOGLE_MAPS_PROFILE.url}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-lg bg-brand-950 hover:bg-brand-800 text-white text-xs sm:text-sm font-semibold transition-colors"
             >
               <ExternalLink className="w-4 h-4" aria-hidden="true" />
-              Lihat Semua Ulasan
+              Lihat Semua ({GOOGLE_MAPS_PROFILE.totalReviews} Ulasan)
             </a>
             <a
-              href={GOOGLE_MAPS_URL}
+              href={GOOGLE_MAPS_PROFILE.url}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-lg bg-white hover:bg-brand-100 text-brand-950 border border-brand-300 text-xs sm:text-sm font-semibold transition-colors"
@@ -127,12 +129,58 @@ export default async function UlasanPage() {
           </div>
         </section>
 
-        {/* Real Testimonials from Database */}
-        {testimonials.length > 0 ? (
+        {/* Google Maps Reviews */}
+        <section className="space-y-6">
+          <div>
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-brand-950">
+              Ulasan Pelanggan dari Google Maps
+            </h2>
+            <p className="text-sm text-brand-600 mt-1">
+              Kutipan ulasan asli dari pelanggan TJ Rent Car di Google Maps.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {GOOGLE_MAPS_REVIEWS.map((item) => (
+              <article
+                key={item.id}
+                className="bg-white rounded-xl border border-brand-200 hover:border-gold-500 transition-colors p-6 flex flex-col justify-between gap-4 shadow-sm"
+              >
+                <div className="space-y-3">
+                  <div
+                    className="flex items-center gap-1 text-gold-500"
+                    aria-label={`Rating ${item.rating} dari 5`}
+                  >
+                    {Array.from({ length: item.rating }).map((_, idx) => (
+                      <Star
+                        key={idx}
+                        className="w-4 h-4 fill-current"
+                        aria-hidden="true"
+                      />
+                    ))}
+                  </div>
+                  <p className="text-sm text-brand-700 leading-relaxed">
+                    &ldquo;{item.review}&rdquo;
+                  </p>
+                </div>
+                <div className="pt-3 border-t border-brand-100 flex items-center justify-between gap-2">
+                  <p className="text-xs font-bold text-brand-950">
+                    {item.customerName}
+                  </p>
+                  <span className="text-[11px] font-medium text-brand-500">
+                    {item.source} &bull; {item.relativeTime}
+                  </span>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* Real Testimonials from Database (if any) */}
+        {testimonials.length > 0 && (
           <section className="space-y-6">
             <div>
               <h2 className="font-display text-xl sm:text-2xl font-bold text-brand-950">
-                Ulasan Terpublikasi
+                Ulasan Terpublikasi Lainnya
               </h2>
               <p className="text-sm text-brand-600 mt-1">
                 Ulasan pelanggan yang dicatat dan dipublikasikan oleh tim TJ
@@ -170,17 +218,6 @@ export default async function UlasanPage() {
                 </article>
               ))}
             </div>
-          </section>
-        ) : (
-          <section className="bg-white rounded-xl border border-brand-200 p-8 text-center space-y-3">
-            <p className="font-display text-lg font-bold text-brand-950">
-              Ulasan Terbaru Tersedia di Google Maps
-            </p>
-            <p className="text-sm text-brand-600 max-w-xl mx-auto">
-              Untuk melihat ulasan pelanggan secara langsung dan real-time,
-              silakan buka profil Google Maps resmi TJ Rentcar melalui tombol di
-              atas.
-            </p>
           </section>
         )}
 
