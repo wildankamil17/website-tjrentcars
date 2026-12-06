@@ -12,6 +12,7 @@
     "prisma:deploy": "prisma migrate deploy --schema=prisma/schema.prisma",
     "prisma:seed": "tsx --env-file=.env prisma/seed.ts",
     "admin:create": "tsx --env-file=.env src/scripts/create-admin.ts",
+    "catalog:sync": "tsx --env-file=.env src/scripts/sync-catalog-2026.ts",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage"
