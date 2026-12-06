@@ -420,30 +420,39 @@ export default async function HomePage() {
       </section>
 
       {/* 2. KATALOG ARMADA + KATEGORI CEPAT */}
-      <section className="relative bg-white py-14 sm:py-16 overflow-hidden">
+      <section className="relative bg-brand-950 py-14 sm:py-16 overflow-hidden border-b border-brand-800">
+        <img
+          src="/brand/hero-fleet.jpg"
+          alt=""
+          aria-hidden="true"
+          width={1600}
+          height={900}
+          loading="lazy"
+          className="absolute inset-0 w-full h-full object-cover opacity-25 pointer-events-none"
+        />
         <div
           aria-hidden="true"
-          className="absolute inset-0 tj-light-dots pointer-events-none"
+          className="absolute inset-0 bg-gradient-to-b from-brand-950/90 via-brand-950/80 to-brand-950/95 pointer-events-none"
         />
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 pb-6 mb-6 border-b border-brand-200">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 pb-6 mb-6 border-b border-brand-800">
             <div>
               <RevealText
                 as="h2"
-                className="font-display tj-display-section font-bold text-brand-950"
+                className="font-display tj-display-section font-bold text-white"
               >
                 Pilihan Mobil Rental Jakarta
               </RevealText>
-              <p className="text-sm text-brand-600 mt-1.5">
+              <p className="text-sm text-brand-200 mt-1.5">
                 Bandingkan kapasitas, transmisi, dan tarif awal per hari.
               </p>
             </div>
             <Link
               href="/mobil"
-              className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-lg border border-brand-200 hover:border-brand-950 text-xs sm:text-sm font-semibold text-brand-950 transition-colors tabular-nums shrink-0"
+              className="inline-flex items-center gap-2 min-h-[44px] px-4 rounded-lg border border-brand-700 bg-brand-900/80 hover:border-gold-400 text-xs sm:text-sm font-semibold text-white transition-colors tabular-nums shrink-0"
             >
               <span>Semua armada ({vehicles.length})</span>
-              <ArrowRight className="w-4 h-4 text-gold-700" aria-hidden="true" />
+              <ArrowRight className="w-4 h-4 text-gold-400" aria-hidden="true" />
             </Link>
           </div>
 
@@ -459,7 +468,7 @@ export default async function HomePage() {
               <Link
                 key={cat.label}
                 href={cat.href}
-                className="inline-flex items-center min-h-[38px] px-3.5 rounded-lg border border-brand-200 bg-brand-50 hover:border-brand-950 hover:bg-white text-xs font-semibold text-brand-800 transition-colors"
+                className="inline-flex items-center min-h-[38px] px-3.5 rounded-lg border border-brand-700 bg-brand-900/80 hover:border-gold-400 hover:bg-brand-800 text-xs font-semibold text-brand-100 transition-colors"
               >
                 {cat.label}
               </Link>
