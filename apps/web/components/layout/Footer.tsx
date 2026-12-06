@@ -165,6 +165,7 @@ export function Footer() {
             <ul className="space-y-2.5 text-sm">
               {[
                 { label: "Katalog Armada", href: "/mobil" },
+                { label: "Galeri Armada", href: "/galeri" },
                 { label: "Formulir Booking", href: "/booking" },
                 { label: "Tentang TJ Rentcar", href: "/tentang-kami" },
                 { label: "Ulasan Pelanggan", href: "/ulasan" },

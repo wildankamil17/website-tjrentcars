@@ -57,8 +57,13 @@ export default async function BookingSuccessPage({
     ? parseInt(searchParams.total, 10)
     : null;
 
-  const waMessage = `Halo Admin TJ Rentcar, saya baru saja mengajukan booking melalui website dengan Kode Booking: ${bookingCode} untuk unit ${vehicleName}. Mohon konfirmasi ketersediaan dan proses selanjutnya.`;
-  const waLink = buildWhatsAppLink(settings?.whatsappNumber, waMessage);
+  const waNumber = settings?.whatsappNumber || "6289655195880";
+  const totalText =
+    totalAmount !== null && !Number.isNaN(totalAmount)
+      ? `\nEstimasi Total: ${formatRupiah(totalAmount)}`
+      : "";
+  const waMessage = `Halo Admin TJ Rentcar, saya baru saja mengajukan booking melalui website.\nKode Booking: ${bookingCode}\nUnit: ${vehicleName}\nJadwal Jemput: ${pickupAt}\nJadwal Selesai: ${returnAt}${totalText}\nMohon konfirmasi ketersediaan unitnya.`;
+  const waLink = buildWhatsAppLink(waNumber, waMessage);
 
   return (
     <div className="bg-brand-50 py-12 sm:py-16">
@@ -119,16 +124,14 @@ export default async function BookingSuccessPage({
 
           {/* Actions */}
           <div className="space-y-3 pt-1">
-            {settings?.whatsappNumber ? (
-              <a
-                href={waLink}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full min-h-[48px] flex items-center justify-center py-3 px-6 rounded-lg bg-wa-600 hover:bg-wa-700 text-white font-semibold text-sm transition-colors"
-              >
-                Konfirmasi via WhatsApp
-              </a>
-            ) : null}
+            <a
+              href={waLink}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-full min-h-[48px] flex items-center justify-center py-3 px-6 rounded-lg bg-wa-600 hover:bg-wa-700 text-white font-semibold text-sm transition-colors"
+            >
+              Kirim Ringkasan ke WhatsApp Admin
+            </a>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <Link

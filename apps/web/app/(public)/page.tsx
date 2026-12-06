@@ -121,6 +121,7 @@ export default async function HomePage() {
         featuredVehicle.primaryImage?.url || featuredVehicle.images?.[0]?.url
       )
     : "";
+  const heroBgUrl = featuredPhotoUrl || "/brand/hero-fleet.jpg";
 
   const waNumber = settings?.whatsappNumber || "6289655195880";
   const waLink = buildWhatsAppLink(
@@ -144,23 +145,19 @@ export default async function HomePage() {
           aria-hidden="true"
           className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(186,145,53,0.18),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(255,255,255,0.05),transparent_50%)] pointer-events-none"
         />
-        {featuredPhotoUrl && (
-          <>
-            <img
-              src={featuredPhotoUrl}
-              alt=""
-              aria-hidden="true"
-              width={1600}
-              height={900}
-              loading="eager"
-              className="absolute inset-0 w-full h-full object-cover opacity-25 pointer-events-none"
-            />
-            <div
-              aria-hidden="true"
-              className="absolute inset-0 bg-gradient-to-r from-brand-950 via-brand-950/90 to-brand-950/75 pointer-events-none"
-            />
-          </>
-        )}
+        <img
+          src={heroBgUrl}
+          alt=""
+          aria-hidden="true"
+          width={1600}
+          height={900}
+          loading="eager"
+          className="absolute inset-0 w-full h-full object-cover opacity-30 pointer-events-none"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-brand-950 via-brand-950/90 to-brand-950/75 pointer-events-none"
+        />
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-12 sm:pt-14 sm:pb-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">

@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
 import { useSiteSettings } from "./SiteSettingsContext";
+import { useLanguage } from "./LanguageContext";
 import { buildWhatsAppLink } from "@/lib/formatters";
 import { trackClickWhatsApp } from "@/lib/analytics";
 
@@ -13,16 +14,20 @@ export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const settings = useSiteSettings();
+  const { locale, setLocale } = useLanguage();
   const pathname = usePathname();
 
+  const isEn = locale === "en";
+
   const navLinks = [
-    { name: "Beranda", href: "/" },
-    { name: "Armada", href: "/mobil" },
-    { name: "Layanan", href: "/layanan" },
-    { name: "Tentang Kami", href: "/tentang-kami" },
-    { name: "Ketentuan", href: "/syarat-ketentuan" },
-    { name: "Artikel", href: "/artikel" },
-    { name: "Kontak", href: "/kontak" },
+    { name: isEn ? "Home" : "Beranda", href: "/" },
+    { name: isEn ? "Fleet" : "Armada", href: "/mobil" },
+    { name: isEn ? "Services" : "Layanan", href: "/layanan" },
+    { name: isEn ? "Gallery" : "Galeri", href: "/galeri" },
+    { name: isEn ? "Reviews" : "Ulasan", href: "/ulasan" },
+    { name: isEn ? "About" : "Tentang Kami", href: "/tentang-kami" },
+    { name: isEn ? "Articles" : "Artikel", href: "/artikel" },
+    { name: isEn ? "Contact" : "Kontak", href: "/kontak" },
   ];
 
   const businessName = settings?.businessName || "TJ Rentcar";
@@ -70,7 +75,7 @@ export function Navbar() {
                 {businessName}
               </span>
               <span className="text-[11px] font-medium text-brand-500 block">
-                Rental Mobil Jakarta
+                {isEn ? "Jakarta Car Rental" : "Rental Mobil Jakarta"}
               </span>
             </div>
           </Link>
@@ -109,6 +114,37 @@ export function Navbar() {
 
           {/* Right-aligned Actions & Mobile Controls */}
           <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            <div
+              role="group"
+              aria-label={isEn ? "Switch language" : "Pilih bahasa"}
+              className="hidden sm:inline-flex items-center rounded-lg border border-brand-200 bg-brand-50 p-0.5 text-[11px] font-bold"
+            >
+              <button
+                type="button"
+                onClick={() => setLocale("id")}
+                aria-pressed={!isEn}
+                className={`px-2 py-1.5 rounded-md transition-colors ${
+                  !isEn
+                    ? "bg-brand-950 text-white"
+                    : "text-brand-600 hover:text-brand-950"
+                }`}
+              >
+                ID
+              </button>
+              <button
+                type="button"
+                onClick={() => setLocale("en")}
+                aria-pressed={isEn}
+                className={`px-2 py-1.5 rounded-md transition-colors ${
+                  isEn
+                    ? "bg-brand-950 text-white"
+                    : "text-brand-600 hover:text-brand-950"
+                }`}
+              >
+                EN
+              </button>
+            </div>
+
             {settings?.whatsappNumber && (
               <a
                 href={waLink}
@@ -121,11 +157,11 @@ export function Navbar() {
               </a>
             )}
 
-            <Link
+              <Link
               href="/booking"
               className="hidden sm:inline-flex items-center justify-center min-h-[44px] px-5 rounded-lg text-xs sm:text-sm font-semibold text-brand-950 bg-gold-500 hover:bg-gold-400 active:bg-gold-600 transition-colors whitespace-nowrap"
             >
-              Ajukan Booking
+              {isEn ? "Book Now" : "Ajukan Booking"}
             </Link>
 
             <Link
@@ -185,12 +221,37 @@ export function Navbar() {
           </nav>
 
           <div className="pt-4 mt-3 border-t border-brand-200 grid grid-cols-1 gap-2.5">
+            <div className="flex items-center justify-between px-1 pb-1">
+              <span className="text-xs font-medium text-brand-600">
+                {isEn ? "Language" : "Bahasa"}
+              </span>
+              <div className="inline-flex items-center rounded-lg border border-brand-200 bg-brand-50 p-0.5 text-xs font-bold">
+                <button
+                  type="button"
+                  onClick={() => setLocale("id")}
+                  className={`px-2.5 py-1 rounded-md ${
+                    !isEn ? "bg-brand-950 text-white" : "text-brand-600"
+                  }`}
+                >
+                  ID
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setLocale("en")}
+                  className={`px-2.5 py-1 rounded-md ${
+                    isEn ? "bg-brand-950 text-white" : "text-brand-600"
+                  }`}
+                >
+                  EN
+                </button>
+              </div>
+            </div>
             <Link
               href="/booking"
               onClick={() => setIsOpen(false)}
               className="flex items-center justify-center min-h-[44px] w-full rounded-lg text-sm font-semibold text-brand-950 bg-gold-500 hover:bg-gold-400 active:bg-gold-600 transition-colors"
             >
-              Ajukan Booking Mobil
+              {isEn ? "Book a Vehicle" : "Ajukan Booking Mobil"}
             </Link>
             {settings?.whatsappNumber && (
               <a
@@ -203,7 +264,7 @@ export function Navbar() {
                 }}
                 className="flex items-center justify-center min-h-[44px] w-full rounded-lg text-sm font-semibold text-white bg-wa-600 hover:bg-wa-700 transition-colors"
               >
-                Hubungi Admin via WhatsApp
+                {isEn ? "Contact Admin on WhatsApp" : "Hubungi Admin via WhatsApp"}
               </a>
             )}
           </div>

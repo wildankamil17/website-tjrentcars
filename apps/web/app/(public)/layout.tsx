@@ -3,6 +3,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
 import { WhatsAppFloating } from "@/components/layout/WhatsAppFloating";
 import { SiteSettingsProvider } from "@/components/layout/SiteSettingsContext";
+import { LanguageProvider } from "@/components/layout/LanguageContext";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { SpotlightCursor } from "@/components/ui/SpotlightCursor";
 import { SiteSettings } from "@/types";
@@ -32,7 +33,8 @@ export default async function PublicLayout({
 
   return (
     <SiteSettingsProvider initialSettings={settings}>
-      <div className="min-h-screen flex flex-col bg-white text-brand-950">
+      <LanguageProvider>
+        <div className="min-h-screen flex flex-col bg-white text-brand-950">
         <SpotlightCursor />
         <a
           href="#main-content"
@@ -48,7 +50,8 @@ export default async function PublicLayout({
         </main>
         <WhatsAppFloating />
         <Footer />
-      </div>
+        </div>
+      </LanguageProvider>
     </SiteSettingsProvider>
   );
 }
