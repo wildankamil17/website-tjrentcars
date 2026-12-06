@@ -96,12 +96,21 @@ export function JsonLd({ settings, breadcrumbs, article }: JsonLdProps) {
 
   // 4. Article Schema
   if (article) {
+    const resolvedArticleImage = article.featuredImageUrl
+      ? getAssetUrl(article.featuredImageUrl)
+      : "";
+    const absoluteArticleImage = resolvedArticleImage
+      ? resolvedArticleImage.startsWith("http")
+        ? resolvedArticleImage
+        : `${siteUrl}${resolvedArticleImage}`
+      : undefined;
+
     schemas.push({
       "@context": "https://schema.org",
       "@type": "Article",
       headline: article.title,
       description: article.excerpt || article.metaDescription,
-      image: article.featuredImageUrl ? getAssetUrl(article.featuredImageUrl) : undefined,
+      image: absoluteArticleImage,
       author: {
         "@type": "Person",
         name: article.authorName || "TJ Rentcar Editorial",

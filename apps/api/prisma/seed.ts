@@ -1,6 +1,7 @@
 import "dotenv/config";
 import { PrismaClient, Role, ServiceType, BillingUnit, Transmission, ArticleStatus } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { OFFICIAL_ARTICLES } from "../src/scripts/articles-data.js";
 
 const prisma = new PrismaClient();
 
@@ -433,68 +434,7 @@ Data pribadi Anda disimpan secara aman dan tidak akan diperjualbelikan kepada pi
   console.log("✅ Demo vehicles seeded.");
 
   // 7. Informational Articles (SEO-STRATEGY.md)
-  const articles = [
-    {
-      title: "Syarat Sewa Mobil Lepas Kunci di Jakarta: Panduan Lengkap",
-      slug: "syarat-sewa-mobil-lepas-kunci-jakarta",
-      excerpt:
-        "Panduan lengkap mengenai dokumen persyaratan, proses verifikasi, serta tips aman saat menyewa mobil lepas kunci di kawasan Jakarta.",
-      content: `Menyewa mobil tanpa sopir atau lepas kunci memberikan fleksibilitas maksimal untuk aktivitas harian, pekerjaan, maupun liburan keluarga di Jakarta. Namun sebelum mengajukan sewa, ada beberapa persyaratan administratif yang wajib Anda persiapkan demi keamanan kedua belah pihak.
-
-### 1. Dokumen Identitas Utama
-Bagi penyewa perorangan berdomisili Jakarta, dokumen standar meliputi:
-- KTP asli penyewa yang masih berlaku.
-- SIM A aktif yang masih berlaku.
-- Bukti tempat tinggal (kartu keluarga, PBB, atau tagihan utilitas).
-- Akun media sosial aktif untuk verifikasi identitas tambahan.
-
-### 2. Ketentuan untuk Wisatawan / Pendatang
-Bagi pelanggan dari luar kota yang berkunjung ke Jakarta:
-- Tiket pesawat pulang-pergi atau tiket kereta.
-- Konfirmasi reservasi hotel atau tempat menginap selama di Jakarta.
-
-### 3. Jaminan dan Deposit
-Penyedia jasa rental umumnya menerapkan deposit uang jaminan yang bersifat dapat dikembalikan (refundable) setelah kendaraan dikembalikan dalam keadaan baik sesuai kesepakatan awal.
-
-### 4. Tips Saat Menerima Kendaraan
-Lakukan pengecekan fisik menyeluruh bersama petugas sebelum menandatangani berita acara serah terima. Periksa kondisi bodi, level bahan bakar, ban serep, dan kelengkapan surat kendaraan (STNK).`,
-      category: "Panduan Rental",
-      authorName: "Tim Redaksi TJ Rentcar",
-      status: ArticleStatus.PUBLISHED,
-      publishedAt: new Date(),
-      metaTitle: "Syarat Sewa Mobil Lepas Kunci di Jakarta | Tips & Panduan",
-      metaDescription:
-        "Ketahui syarat sewa mobil lepas kunci di Jakarta: dokumen yang dibutuhkan, proses verifikasi, serta tips aman sebelum serah terima unit.",
-      focusKeyword: "syarat sewa mobil lepas kunci",
-    },
-    {
-      title: "Pilih Rental Mobil dengan Sopir atau Lepas Kunci? Ini Perbandingannya",
-      slug: "perbedaan-rental-mobil-dengan-sopir-dan-lepas-kunci",
-      excerpt:
-        "Ketahui kelebihan dan kekurangan antara rental mobil dengan pengemudi dan rental lepas kunci agar perjalanan Anda di Jakarta lebih efektif.",
-      content: `Menjelajahi jalanan Jakarta yang padat membutuhkan strategi transportasi yang tepat. Salah satu pertimbangan utama saat menyewa mobil adalah memilih antara layanan dengan sopir atau mengemudi sendiri (lepas kunci).
-
-### Kapan Sebaiknya Memilih Rental dengan Sopir?
-1. **Jadwal Padat & Urusan Bisnis:** Anda dapat memanfaatkan waktu di perjalanan untuk membuka laptop, membalas email, atau beristirahat sebelum menghadiri rapat.
-2. **Tidak Menguasai Rute:** Sopir profesional memahami jalan alternatif, rute ganjil-genap, serta titik macet utama di Jakarta.
-3. **Acara Pernikahan / Tamu VIP:** Memberikan kesan elegan dan kenyamanan ekstra bagi keluarga atau tamu penting Anda.
-
-### Kapan Lebih Tepat Memilih Lepas Kunci?
-1. **Privasi Penuh:** Cocok bagi perjalanan santai bersama pasangan atau keluarga inti tanpa kehadiran pihak luar di dalam mobil.
-2. **Fleksibilitas Waktu:** Anda bebas menentukan kapan berangkat dan berhenti tanpa perlu memikirkan batas jam kerja sopir.
-3. **Biaya Lebih Ekonomis:** Anda menghemat komponen biaya jasa driver, uang makan, atau uang penginapan.`,
-      category: "Tips Perjalanan",
-      authorName: "Tim Redaksi TJ Rentcar",
-      status: ArticleStatus.PUBLISHED,
-      publishedAt: new Date(),
-      metaTitle: "Rental Mobil dengan Sopir vs Lepas Kunci di Jakarta | TJ Rentcar",
-      metaDescription:
-        "Bandingkan keuntungan sewa mobil dengan sopir dan lepas kunci di Jakarta. Temukan pilihan terbaik sesuai kebutuhan mobilitas Anda.",
-      focusKeyword: "perbedaan rental dengan sopir dan lepas kunci",
-    },
-  ];
-
-  for (const art of articles) {
+  for (const art of OFFICIAL_ARTICLES) {
     await prisma.article.upsert({
       where: { slug: art.slug },
       update: art,

@@ -19,8 +19,14 @@ export function getAssetUrl(value: string | null | undefined): string {
   }
 
   try {
-    const apiUrl = new URL(API_BASE_URL, SITE_BASE_URL);
     const assetPath = raw.startsWith("/") ? raw : `/${raw}`;
+
+    // Static assets shipped inside apps/web/public are served by the web origin itself.
+    if (/^\/(?:brand|articles)\//i.test(assetPath)) {
+      return assetPath;
+    }
+
+    const apiUrl = new URL(API_BASE_URL, SITE_BASE_URL);
     return new URL(assetPath, apiUrl.origin).toString();
   } catch {
     // Keep the original value as a safe fallback if the environment URL is invalid.

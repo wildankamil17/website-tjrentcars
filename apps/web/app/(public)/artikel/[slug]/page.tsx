@@ -39,6 +39,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     article.excerpt ||
     "Artikel panduan rental mobil TJ Rentcar Jakarta.";
 
+  const ogImageSource = article.ogImageUrl || article.featuredImageUrl;
+
   return {
     title,
     description,
@@ -50,11 +52,89 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
       type: "article",
       publishedTime: article.publishedAt || undefined,
-      images: article.ogImageUrl
-        ? [{ url: getAssetUrl(article.ogImageUrl) }]
+      images: ogImageSource
+        ? [{ url: getAssetUrl(ogImageSource) }]
         : undefined,
     },
   };
+}
+
+function renderInlineText(text: string) {
+  const parts = text.split(/(\*\*[^*]+\*\*)/g);
+  return parts.map((part, idx) => {
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      return (
+        <strong key={idx} className="font-semibold text-brand-950">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return part;
+  });
+}
+
+function renderArticleBlocks(raw: string) {
+  return raw
+    .trim()
+    .split(/\n{2,}/)
+    .map((block, index) => {
+      const trimmed = block.trim();
+      if (!trimmed) return null;
+
+      if (/^#{2,3}\s+/.test(trimmed)) {
+        const lines = trimmed.split("\n");
+        const headingText = lines[0].replace(/^#{2,3}\s+/, "").trim();
+        const rest = lines.slice(1).join("\n").trim();
+        return (
+          <section key={index} className="space-y-3 pt-2">
+            <h2 className="font-display text-xl sm:text-2xl font-semibold text-brand-950 leading-snug">
+              {headingText}
+            </h2>
+            {rest ? (
+              <p className="text-sm sm:text-base text-brand-700 leading-relaxed whitespace-pre-line">
+                {renderInlineText(rest)}
+              </p>
+            ) : null}
+          </section>
+        );
+      }
+
+      const lines = trimmed.split("\n").map((line) => line.trim());
+      if (lines.every((line) => /^-\s+/.test(line))) {
+        return (
+          <ul
+            key={index}
+            className="list-disc pl-5 space-y-2 text-sm sm:text-base text-brand-700 leading-relaxed"
+          >
+            {lines.map((line, itemIdx) => (
+              <li key={itemIdx}>{renderInlineText(line.replace(/^-\s+/, ""))}</li>
+            ))}
+          </ul>
+        );
+      }
+
+      if (lines.every((line) => /^\d+\.\s+/.test(line))) {
+        return (
+          <ol
+            key={index}
+            className="list-decimal pl-5 space-y-2 text-sm sm:text-base text-brand-700 leading-relaxed"
+          >
+            {lines.map((line, itemIdx) => (
+              <li key={itemIdx}>{renderInlineText(line.replace(/^\d+\.\s+/, ""))}</li>
+            ))}
+          </ol>
+        );
+      }
+
+      return (
+        <p
+          key={index}
+          className="text-sm sm:text-base text-brand-700 leading-relaxed whitespace-pre-line"
+        >
+          {renderInlineText(trimmed)}
+        </p>
+      );
+    });
 }
 
 export default async function ArticleDetailPage({ params }: Props) {
@@ -116,14 +196,14 @@ export default async function ArticleDetailPage({ params }: Props) {
           </div>
         )}
 
-        <div className="bg-white border border-brand-200 p-6 sm:p-10">
-          <div className="prose max-w-none text-brand-700 text-sm sm:text-base leading-relaxed whitespace-pre-line space-y-4">
-            {article.content}
+        <div className="bg-white rounded-xl border border-brand-200 p-6 sm:p-10">
+          <div className="space-y-5">
+            {renderArticleBlocks(article.content || "")}
           </div>
         </div>
 
         {/* Closing Reservation Strip */}
-        <div className="bg-brand-950 text-white border border-brand-800 p-6 sm:p-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
+        <div className="bg-brand-950 rounded-xl text-white border border-brand-800 p-6 sm:p-8 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
           <div>
             <h2 className="font-display text-xl font-semibold text-white">
               Butuh kendaraan untuk perjalanan di Jakarta?
