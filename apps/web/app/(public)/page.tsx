@@ -497,14 +497,14 @@ export default async function HomePage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <div className="lg:col-span-5">
               <div className="rounded-xl overflow-hidden border border-brand-200 bg-white shadow-sm">
-                <div className="aspect-square bg-brand-100 overflow-hidden">
+                <div className="aspect-[4/3] bg-brand-100 overflow-hidden">
                   <img
                     src="/brand/direktur-utama.jpg"
                     alt="Direktur Utama TJ Rentcar - PT. TJB Nusantara Rental Car"
-                    width={800}
-                    height={800}
+                    width={960}
+                    height={720}
                     loading="lazy"
-                    className="w-full h-full object-cover object-top"
+                    className="w-full h-full object-cover object-center"
                   />
                 </div>
                 <div className="p-4 sm:p-5 border-t border-brand-200 flex items-center justify-between gap-3">
