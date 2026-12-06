@@ -79,6 +79,19 @@
   font-variant-numeric: tabular-nums;
 }
 
+.tj-showroom-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse at center, black 40%, transparent 88%);
+}
+
+.tj-light-dots {
+  background-image: radial-gradient(rgba(11, 12, 14, 0.065) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 8px;

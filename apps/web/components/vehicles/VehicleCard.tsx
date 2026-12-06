@@ -27,7 +27,7 @@ export function VehicleCard({ vehicle }: VehicleCardProps) {
       : "-";
 
   return (
-    <article className="bg-white rounded-xl border border-brand-200 hover:border-brand-950 overflow-hidden transition-all duration-200 hover:shadow-md flex flex-col group">
+    <article className="bg-white rounded-xl border border-brand-200 hover:border-gold-500 overflow-hidden transition-all duration-200 shadow-sm hover:shadow-md flex flex-col group">
       {/* Showroom Studio Photo Container */}
       <Link
         href={`/mobil/${vehicle.slug}`}

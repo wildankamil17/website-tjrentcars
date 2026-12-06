@@ -134,7 +134,11 @@ export default async function HomePage() {
       <section className="relative bg-brand-950 text-white border-b border-brand-800 overflow-hidden">
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(186,145,53,0.16),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(255,255,255,0.05),transparent_50%)] pointer-events-none"
+          className="absolute inset-0 tj-showroom-grid pointer-events-none"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(186,145,53,0.18),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(255,255,255,0.05),transparent_50%)] pointer-events-none"
         />
         {featuredPhotoUrl && (
           <>
@@ -415,8 +419,12 @@ export default async function HomePage() {
       </section>
 
       {/* 2. KATALOG ARMADA + KATEGORI CEPAT */}
-      <section className="bg-white py-14 sm:py-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="relative bg-white py-14 sm:py-16 overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 tj-light-dots pointer-events-none"
+        />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 pb-6 mb-6 border-b border-brand-200">
             <div>
               <RevealText
@@ -946,8 +954,16 @@ export default async function HomePage() {
       )}
 
       {/* 10. CLOSING RESERVATION BAR */}
-      <section className="bg-brand-950 text-white py-12 sm:py-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <section className="relative bg-brand-950 text-white py-12 sm:py-14 overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 tj-showroom-grid pointer-events-none"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[radial-gradient(ellipse_70%_80%_at_50%_100%,rgba(186,145,53,0.20),transparent_70%)] pointer-events-none"
+        />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="max-w-xl">
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-white">
               Siap atur jadwal penjemputan di Jakarta?

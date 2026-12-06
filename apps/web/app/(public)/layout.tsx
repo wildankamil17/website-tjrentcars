@@ -4,6 +4,7 @@ import { Footer } from "@/components/layout/Footer";
 import { WhatsAppFloating } from "@/components/layout/WhatsAppFloating";
 import { SiteSettingsProvider } from "@/components/layout/SiteSettingsContext";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { SpotlightCursor } from "@/components/ui/SpotlightCursor";
 import { SiteSettings } from "@/types";
 
 const API_BASE =
@@ -32,6 +33,7 @@ export default async function PublicLayout({
   return (
     <SiteSettingsProvider initialSettings={settings}>
       <div className="min-h-screen flex flex-col bg-white text-brand-950">
+        <SpotlightCursor />
         <a
           href="#main-content"
           className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:px-4 focus:py-2.5 focus:bg-brand-950 focus:text-white focus:text-xs focus:font-semibold"
