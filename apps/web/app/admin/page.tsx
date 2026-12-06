@@ -41,7 +41,7 @@ export default function AdminDashboardPage() {
           </p>
         </div>
 
-        <div className="flex space-x-3">
+        <div className="flex flex-wrap gap-3">
           <Link
             href="/admin/mobil/tambah"
             className="inline-flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-brand-900 hover:bg-brand-800 text-white text-xs font-bold transition-all shadow-sm"
@@ -60,7 +60,7 @@ export default function AdminDashboardPage() {
       </div>
 
       {/* Metric Cards Grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
         {/* Pending */}
         <div className="bg-white rounded-2xl p-5 border border-amber-200 shadow-xs relative overflow-hidden">
           <div className="flex items-center justify-between mb-2">
