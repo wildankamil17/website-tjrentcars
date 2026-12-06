@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { ContactFormClient } from "./ContactFormClient";
+import { OfficeLocationMap } from "@/components/location/OfficeLocationMap";
 import { buildWhatsAppLink } from "@/lib/formatters";
 
 export const metadata: Metadata = {
@@ -148,6 +149,18 @@ export default async function ContactPage() {
               <ContactFormClient />
             </div>
           </div>
+        </div>
+
+        {/* Office Map Section */}
+        <div className="mt-10">
+          <OfficeLocationMap
+            address={
+              settings?.publicAddress ||
+              "Jl. Muara 2 RT02/03 No.24 Tanjung Barat, Jagakarsa, Jakarta Selatan"
+            }
+            coordinates={settings?.publicCoordinates}
+            businessName={settings?.businessName || "TJ Rentcar"}
+          />
         </div>
       </div>
     </div>

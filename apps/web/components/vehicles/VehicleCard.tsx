@@ -27,11 +27,11 @@ export function VehicleCard({ vehicle }: VehicleCardProps) {
       : "-";
 
   return (
-    <article className="bg-white rounded-xl border border-brand-200 hover:border-brand-950 overflow-hidden transition-colors flex flex-col group">
-      {/* Photo Container */}
+    <article className="bg-white rounded-xl border border-brand-200 hover:border-brand-950 overflow-hidden transition-all duration-200 hover:shadow-md flex flex-col group">
+      {/* Showroom Studio Photo Container */}
       <Link
         href={`/mobil/${vehicle.slug}`}
-        className="relative block aspect-[16/10] bg-brand-50 overflow-hidden border-b border-brand-200"
+        className="relative block aspect-[16/10] bg-gradient-to-b from-brand-100/80 to-brand-50 overflow-hidden border-b border-brand-200"
         tabIndex={-1}
         aria-hidden="true"
       >
@@ -41,23 +41,28 @@ export function VehicleCard({ vehicle }: VehicleCardProps) {
             alt={altText}
             width={800}
             height={500}
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
             loading="lazy"
           />
         ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center bg-brand-50 text-brand-500 px-4 text-center">
-            <Car className="w-8 h-8 text-brand-400 mb-2" aria-hidden="true" />
-            <span className="text-xs font-medium text-brand-500">
-              Foto unit belum tersedia
+          <div className="w-full h-full flex flex-col items-center justify-center text-brand-500 px-4 text-center">
+            <div className="w-14 h-14 rounded-full bg-white border border-brand-200 flex items-center justify-center mb-2.5 shadow-xs">
+              <Car className="w-7 h-7 text-brand-700" aria-hidden="true" />
+            </div>
+            <span className="text-xs font-semibold text-brand-700">
+              {vehicle.name}
+            </span>
+            <span className="text-[11px] text-brand-500 mt-0.5">
+              Foto unit segera diperbarui
             </span>
           </div>
         )}
 
-        <div className="absolute top-3 left-3 bg-brand-950 text-white text-[11px] font-semibold px-2.5 py-1 rounded-md">
+        <div className="absolute top-3 left-3 bg-brand-950 text-gold-300 text-[11px] font-semibold px-2.5 py-1 rounded-md">
           {vehicle.category}
         </div>
         {vehicle.year && (
-          <div className="absolute top-3 right-3 bg-white text-brand-950 border border-brand-200 text-[11px] font-semibold px-2 py-0.5 rounded-md tabular-nums">
+          <div className="absolute top-3 right-3 bg-white text-brand-950 border border-brand-200 text-[11px] font-bold px-2 py-0.5 rounded-md tabular-nums">
             {vehicle.year}
           </div>
         )}
@@ -119,7 +124,7 @@ export function VehicleCard({ vehicle }: VehicleCardProps) {
             </Link>
             <Link
               href={`/booking?vehicleId=${vehicle.id}`}
-              className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg bg-brand-950 hover:bg-brand-800 active:bg-brand-900 text-white text-xs font-semibold transition-colors"
+              className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg bg-gold-500 hover:bg-gold-400 active:bg-gold-600 text-brand-950 text-xs font-bold transition-colors"
             >
               Sewa
             </Link>

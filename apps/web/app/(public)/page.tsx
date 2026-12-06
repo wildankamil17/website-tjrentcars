@@ -1,11 +1,21 @@
 import Link from "next/link";
 import { Metadata } from "next";
-import { ArrowRight, Car, MapPin, ShieldCheck, Clock, Plus } from "lucide-react";
+import {
+  ArrowRight,
+  Car,
+  MapPin,
+  ShieldCheck,
+  Clock,
+  Plus,
+  Star,
+} from "lucide-react";
 import { VehicleCard } from "@/components/vehicles/VehicleCard";
 import { ServiceIcon } from "@/components/services/ServiceIcon";
 import { BrandLogo } from "@/components/brand/BrandLogo";
-import { Vehicle, ServiceItem, FAQ } from "@/types";
-import { formatRupiah } from "@/lib/formatters";
+import { RevealText } from "@/components/ui/RevealText";
+import { OfficeLocationMap } from "@/components/location/OfficeLocationMap";
+import { Vehicle, ServiceItem, FAQ, Article, SiteSettings } from "@/types";
+import { buildWhatsAppLink, formatDate, formatRupiah } from "@/lib/formatters";
 import { getAssetUrl } from "@/lib/asset-url";
 
 export const metadata: Metadata = {
@@ -20,13 +30,30 @@ export const metadata: Metadata = {
 const API_BASE =
   process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000/api/v1";
 
+interface PublicTestimonial {
+  id: string;
+  customerName: string;
+  rating?: number | null;
+  review: string;
+}
+
 async function getHomeData(): Promise<{
   vehicles: Vehicle[];
   services: ServiceItem[];
   faqs: FAQ[];
+  articles: Article[];
+  testimonials: PublicTestimonial[];
+  settings: SiteSettings | null;
 }> {
   try {
-    const [vehiclesRes, servicesRes, faqsRes] = await Promise.all([
+    const [
+      vehiclesRes,
+      servicesRes,
+      faqsRes,
+      articlesRes,
+      testimonialsRes,
+      settingsRes,
+    ] = await Promise.all([
       fetch(`${API_BASE}/public/vehicles?limit=6`, {
         next: { revalidate: 60 },
       }).catch(() => null),
@@ -36,6 +63,15 @@ async function getHomeData(): Promise<{
       fetch(`${API_BASE}/public/faqs`, {
         next: { revalidate: 300 },
       }).catch(() => null),
+      fetch(`${API_BASE}/public/articles?limit=3`, {
+        next: { revalidate: 120 },
+      }).catch(() => null),
+      fetch(`${API_BASE}/public/testimonials`, {
+        next: { revalidate: 300 },
+      }).catch(() => null),
+      fetch(`${API_BASE}/public/settings`, {
+        next: { revalidate: 300 },
+      }).catch(() => null),
     ]);
 
     const vehiclesJson =
@@ -43,19 +79,36 @@ async function getHomeData(): Promise<{
     const servicesJson =
       servicesRes && servicesRes.ok ? await servicesRes.json() : null;
     const faqsJson = faqsRes && faqsRes.ok ? await faqsRes.json() : null;
+    const articlesJson =
+      articlesRes && articlesRes.ok ? await articlesRes.json() : null;
+    const testimonialsJson =
+      testimonialsRes && testimonialsRes.ok ? await testimonialsRes.json() : null;
+    const settingsJson =
+      settingsRes && settingsRes.ok ? await settingsRes.json() : null;
 
     return {
       vehicles: vehiclesJson?.data || [],
       services: servicesJson?.data || [],
       faqs: faqsJson?.data || [],
+      articles: articlesJson?.data || [],
+      testimonials: testimonialsJson?.data || [],
+      settings: settingsJson?.data || null,
     };
   } catch {
-    return { vehicles: [], services: [], faqs: [] };
+    return {
+      vehicles: [],
+      services: [],
+      faqs: [],
+      articles: [],
+      testimonials: [],
+      settings: null,
+    };
   }
 }
 
 export default async function HomePage() {
-  const { vehicles, services, faqs } = await getHomeData();
+  const { vehicles, services, faqs, articles, testimonials, settings } =
+    await getHomeData();
 
   const featuredVehicle =
     vehicles.find((v) => v.primaryImage?.url || v.images?.[0]?.url) || null;
@@ -65,28 +118,75 @@ export default async function HomePage() {
       )
     : "";
 
+  const waNumber = settings?.whatsappNumber || "6289655195880";
+  const waLink = buildWhatsAppLink(
+    waNumber,
+    "Halo TJ Rentcar, saya ingin menanyakan ketersediaan mobil rental di Jakarta."
+  );
+  const officeAddress =
+    settings?.publicAddress ||
+    "Jl. Muara 2 RT02/03 No.24 Tanjung Barat, Jagakarsa, Jakarta Selatan";
+  const officeEmail = settings?.email || "tjrentcarjakarta@gmail.com";
+
   return (
     <div>
-      {/* 1. HERO SHOWROOM OTOMOTIF */}
-      <section className="bg-brand-950 text-white border-b border-brand-800">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-12 sm:pt-14 sm:pb-16">
+      {/* 1. HERO SHOWROOM OTOMOTIF WITH STAGGERED TEXT REVEAL */}
+      <section className="relative bg-brand-950 text-white border-b border-brand-800 overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(186,145,53,0.16),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(255,255,255,0.05),transparent_50%)] pointer-events-none"
+        />
+        {featuredPhotoUrl && (
+          <>
+            <img
+              src={featuredPhotoUrl}
+              alt=""
+              aria-hidden="true"
+              width={1600}
+              height={900}
+              loading="eager"
+              className="absolute inset-0 w-full h-full object-cover opacity-25 pointer-events-none"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute inset-0 bg-gradient-to-r from-brand-950 via-brand-950/90 to-brand-950/75 pointer-events-none"
+            />
+          </>
+        )}
+
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-12 sm:pt-14 sm:pb-16">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-            {/* Left: Brand Proposition & Primary Actions (7 cols) */}
+            {/* Left: Brand Proposition & Animated Headlines (7 cols) */}
             <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2.5 text-xs font-semibold text-gold-300">
-                <MapPin className="w-4 h-4 text-gold-400 shrink-0" aria-hidden="true" />
-                <span>Jakarta, Indonesia • PT. TJB Nusantara Rental Car</span>
-              </div>
+              <RevealText as="div" immediate delayMs={0}>
+                <div className="inline-flex items-center gap-2.5 text-xs font-semibold text-gold-300">
+                  <MapPin
+                    className="w-4 h-4 text-gold-400 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span>Jakarta Selatan • PT. TJB Nusantara Rental Car</span>
+                </div>
+              </RevealText>
 
-              <h1 className="font-display tj-display-hero font-bold text-white">
+              <RevealText
+                as="h1"
+                immediate
+                delayMs={90}
+                className="font-display tj-display-hero font-bold text-white"
+              >
                 Sewa Mobil Jakarta Siap Jalan, Dengan Sopir atau Lepas Kunci
-              </h1>
+              </RevealText>
 
-              <p className="text-sm sm:text-base text-brand-200 leading-relaxed max-w-2xl">
-                Pesan kendaraan harian, mingguan, bulanan, antar jemput bandara
-                Soekarno-Hatta dan Halim, hingga perjalanan luar kota. Pilih unit
-                dan tentukan titik jemput langsung di peta.
-              </p>
+              <RevealText
+                as="p"
+                immediate
+                delayMs={180}
+                className="text-sm sm:text-base text-brand-200 leading-relaxed max-w-2xl"
+              >
+                Pilihan unit matic terawat untuk sewa harian, mingguan, bulanan,
+                antar jemput bandara Soekarno-Hatta &amp; Halim, hingga
+                perjalanan luar kota.
+              </RevealText>
 
               <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1">
                 <Link
@@ -105,24 +205,33 @@ export default async function HomePage() {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-5 border-t border-brand-800 text-xs text-brand-200">
                 <div className="flex items-center gap-2">
-                  <ShieldCheck className="w-4 h-4 text-gold-400 shrink-0" aria-hidden="true" />
+                  <ShieldCheck
+                    className="w-4 h-4 text-gold-400 shrink-0"
+                    aria-hidden="true"
+                  />
                   <span>Unit bersih &amp; cek rutin</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Clock className="w-4 h-4 text-gold-400 shrink-0" aria-hidden="true" />
+                  <Clock
+                    className="w-4 h-4 text-gold-400 shrink-0"
+                    aria-hidden="true"
+                  />
                   <span>Jadwal jemput tepat waktu</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <MapPin className="w-4 h-4 text-gold-400 shrink-0" aria-hidden="true" />
+                  <MapPin
+                    className="w-4 h-4 text-gold-400 shrink-0"
+                    aria-hidden="true"
+                  />
                   <span>Pin titik jemput lewat peta</span>
                 </div>
               </div>
             </div>
 
-            {/* Right: Featured Vehicle Showcase OR Interactive Quick-Booking Launcher (5 cols) */}
+            {/* Right: Featured Vehicle Showcase OR Quick-Booking Launcher (5 cols) */}
             <div className="lg:col-span-5">
               {featuredVehicle && featuredPhotoUrl ? (
-                <div className="bg-brand-900 border border-brand-800 rounded-xl overflow-hidden">
+                <div className="bg-brand-900 border border-brand-800 rounded-xl overflow-hidden shadow-lg">
                   <div className="relative aspect-[16/10] bg-brand-800">
                     <img
                       src={featuredPhotoUrl}
@@ -248,6 +357,7 @@ export default async function HomePage() {
                 className="w-full min-h-[44px] px-3 py-2 rounded-lg border border-brand-200 bg-brand-50 text-sm text-brand-950 focus:bg-white focus:border-brand-950"
               >
                 <option value="">Semua tipe</option>
+                <option value="City Car">City Car</option>
                 <option value="MPV">MPV</option>
                 <option value="Medium MPV">Medium MPV</option>
                 <option value="SUV">SUV</option>
@@ -304,14 +414,17 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 2. KATALOG ARMADA */}
+      {/* 2. KATALOG ARMADA + KATEGORI CEPAT */}
       <section className="bg-white py-14 sm:py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 pb-6 mb-8 border-b border-brand-200">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 pb-6 mb-6 border-b border-brand-200">
             <div>
-              <h2 className="font-display tj-display-section font-bold text-brand-950">
+              <RevealText
+                as="h2"
+                className="font-display tj-display-section font-bold text-brand-950"
+              >
                 Pilihan Mobil Rental Jakarta
-              </h2>
+              </RevealText>
               <p className="text-sm text-brand-600 mt-1.5">
                 Bandingkan kapasitas, transmisi, dan tarif awal per hari.
               </p>
@@ -323,6 +436,25 @@ export default async function HomePage() {
               <span>Semua armada ({vehicles.length})</span>
               <ArrowRight className="w-4 h-4 text-gold-700" aria-hidden="true" />
             </Link>
+          </div>
+
+          {/* Quick Category Pills */}
+          <div className="flex flex-wrap gap-2 mb-8">
+            {[
+              { label: "Semua Kategori", href: "/mobil" },
+              { label: "City Car (Brio / Agya)", href: "/mobil?category=City%20Car" },
+              { label: "MPV Keluarga", href: "/mobil?category=MPV" },
+              { label: "Medium MPV (Innova)", href: "/mobil?category=Medium%20MPV" },
+              { label: "SUV (Terios)", href: "/mobil?category=SUV" },
+            ].map((cat) => (
+              <Link
+                key={cat.label}
+                href={cat.href}
+                className="inline-flex items-center min-h-[38px] px-3.5 rounded-lg border border-brand-200 bg-brand-50 hover:border-brand-950 hover:bg-white text-xs font-semibold text-brand-800 transition-colors"
+              >
+                {cat.label}
+              </Link>
+            ))}
           </div>
 
           {vehicles.length > 0 ? (
@@ -359,23 +491,107 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 3. PILIHAN LAYANAN */}
+      {/* 3. TENTANG KAMI DI BERANDA */}
+      <section className="bg-brand-50 border-y border-brand-200 py-14 sm:py-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <div className="lg:col-span-5">
+              <div className="rounded-xl overflow-hidden border border-brand-200 bg-white shadow-sm">
+                <div className="aspect-square bg-brand-100 overflow-hidden">
+                  <img
+                    src="/brand/direktur-utama.jpg"
+                    alt="Direktur Utama TJ Rentcar - PT. TJB Nusantara Rental Car"
+                    width={800}
+                    height={800}
+                    loading="lazy"
+                    className="w-full h-full object-cover object-top"
+                  />
+                </div>
+                <div className="p-4 sm:p-5 border-t border-brand-200 flex items-center justify-between gap-3">
+                  <div>
+                    <p className="font-display text-sm font-bold text-brand-950">
+                      Direktur Utama
+                    </p>
+                    <p className="text-xs text-brand-600 mt-0.5">
+                      PT. TJB Nusantara Rental Car &bull; Tanjung Barat, Jakarta Selatan
+                    </p>
+                  </div>
+                  <BrandLogo surface="light" size="sm" />
+                </div>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7 space-y-5">
+              <p className="text-xs font-semibold text-gold-700">
+                Tentang TJ Rentcar
+              </p>
+              <RevealText
+                as="h2"
+                className="font-display tj-display-section font-bold text-brand-950"
+              >
+                Mitra Sewa Mobil Jakarta dengan Tarif Jelas dan Unit Terawat
+              </RevealText>
+              <p className="text-sm sm:text-base text-brand-600 leading-relaxed">
+                Berlokasi di Tanjung Barat, Jagakarsa, Jakarta Selatan, TJ
+                Rentcar melayani kebutuhan sewa mobil pribadi, keluarga, antar
+                jemput bandara, hingga operasional perusahaan di area
+                Jabodetabek dan luar kota.
+              </p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+                <div className="bg-white rounded-xl border border-brand-200 p-4">
+                  <h3 className="font-display text-sm font-bold text-brand-950">
+                    Armada Matic Tahun Muda
+                  </h3>
+                  <p className="text-xs text-brand-600 mt-1 leading-relaxed">
+                    Pilihan City Car, MPV, Medium MPV, hingga SUV yang dirawat
+                    berkala sebelum serah terima.
+                  </p>
+                </div>
+                <div className="bg-white rounded-xl border border-brand-200 p-4">
+                  <h3 className="font-display text-sm font-bold text-brand-950">
+                    Fleksibel Sopir atau Lepas Kunci
+                  </h3>
+                  <p className="text-xs text-brand-600 mt-1 leading-relaxed">
+                    Tersedia paket harian, mingguan, dan bulanan, serta jasa
+                    driver dalam kota maupun luar kota.
+                  </p>
+                </div>
+              </div>
+
+              <div className="pt-1">
+                <Link
+                  href="/tentang-kami"
+                  className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-lg bg-brand-950 hover:bg-brand-800 text-white text-xs sm:text-sm font-semibold transition-colors"
+                >
+                  Selengkapnya Tentang Kami
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. PILIHAN LAYANAN */}
       {services.length > 0 && (
-        <section className="bg-brand-50 border-y border-brand-200 py-14 sm:py-16">
+        <section className="bg-white py-14 sm:py-16 border-b border-brand-200">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 mb-8">
               <div>
-                <h2 className="font-display tj-display-section font-bold text-brand-950">
+                <RevealText
+                  as="h2"
+                  className="font-display tj-display-section font-bold text-brand-950"
+                >
                   Layanan Rental Sesuai Kebutuhan
-                </h2>
+                </RevealText>
                 <p className="text-sm text-brand-600 mt-1.5 max-w-2xl">
-                  Tersedia skema dengan sopir, lepas kunci, antar jemput bandara,
-                  hingga sewa bulanan untuk perusahaan.
+                  Tersedia skema dengan sopir, lepas kunci, antar jemput
+                  bandara, hingga sewa bulanan untuk perusahaan.
                 </p>
               </div>
               <Link
                 href="/layanan"
-                className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg bg-white border border-brand-200 hover:border-brand-950 text-xs font-semibold text-brand-950 transition-colors shrink-0"
+                className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg bg-brand-50 border border-brand-200 hover:border-brand-950 text-xs font-semibold text-brand-950 transition-colors shrink-0"
               >
                 Lihat Semua Layanan
               </Link>
@@ -386,7 +602,7 @@ export default async function HomePage() {
                 <Link
                   key={service.slug}
                   href={`/layanan/${service.slug}`}
-                  className="bg-white rounded-xl border border-brand-200 hover:border-brand-950 p-6 flex flex-col justify-between gap-4 transition-colors group"
+                  className="bg-brand-50 rounded-xl border border-brand-200 hover:border-brand-950 hover:bg-white p-6 flex flex-col justify-between gap-4 transition-colors group"
                 >
                   <div className="space-y-3">
                     <div className="w-10 h-10 rounded-lg bg-brand-950 text-gold-400 flex items-center justify-center">
@@ -412,14 +628,69 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* 4. CARA SEWA CEPAT */}
-      <section className="bg-white py-14 sm:py-16">
+      {/* 5. TESTIMONI PELANGGAN (HANYA JIKA ADA DATA NYATA DARI ADMIN) */}
+      {testimonials.length > 0 && (
+        <section className="bg-brand-50 border-b border-brand-200 py-14 sm:py-16">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <div>
+              <RevealText
+                as="h2"
+                className="font-display tj-display-section font-bold text-brand-950"
+              >
+                Ulasan Pelanggan TJ Rentcar
+              </RevealText>
+              <p className="text-sm text-brand-600 mt-1.5">
+                Pengalaman penyewa yang telah menggunakan layanan kami di
+                Jakarta.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {testimonials.slice(0, 6).map((item) => (
+                <article
+                  key={item.id}
+                  className="bg-white rounded-xl border border-brand-200 p-6 flex flex-col justify-between gap-4"
+                >
+                  <div className="space-y-3">
+                    {item.rating && item.rating > 0 ? (
+                      <div
+                        className="flex items-center gap-1 text-gold-500"
+                        aria-label={`Rating ${item.rating} dari 5`}
+                      >
+                        {Array.from({ length: item.rating }).map((_, idx) => (
+                          <Star
+                            key={idx}
+                            className="w-4 h-4 fill-current"
+                            aria-hidden="true"
+                          />
+                        ))}
+                      </div>
+                    ) : null}
+                    <p className="text-sm text-brand-700 leading-relaxed">
+                      &ldquo;{item.review}&rdquo;
+                    </p>
+                  </div>
+                  <p className="text-xs font-bold text-brand-950 pt-3 border-t border-brand-100">
+                    {item.customerName}
+                  </p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 6. CARA SEWA CEPAT */}
+      <section className="bg-white py-14 sm:py-16 border-b border-brand-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
             <div>
-              <h2 className="font-display tj-display-section font-bold text-brand-950">
+              <RevealText
+                as="h2"
+                className="font-display tj-display-section font-bold text-brand-950"
+              >
                 Alur Booking TJ Rentcar
-              </h2>
+              </RevealText>
               <p className="text-sm text-brand-600 mt-1.5">
                 Dari pilih unit sampai konfirmasi jadwal oleh admin.
               </p>
@@ -474,13 +745,185 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 5. FAQ (ONLY WHEN REAL DATA EXISTS) */}
+      {/* 7. ARTIKEL & BLOG TERBARU */}
+      {articles.length > 0 && (
+        <section className="bg-brand-50 border-b border-brand-200 py-14 sm:py-16">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4">
+              <div>
+                <RevealText
+                  as="h2"
+                  className="font-display tj-display-section font-bold text-brand-950"
+                >
+                  Artikel &amp; Panduan Perjalanan
+                </RevealText>
+                <p className="text-sm text-brand-600 mt-1.5">
+                  Tips sewa mobil di Jakarta, persiapan dokumen, dan panduan
+                  rute luar kota.
+                </p>
+              </div>
+              <Link
+                href="/artikel"
+                className="inline-flex items-center justify-center min-h-[44px] px-4 rounded-lg bg-white border border-brand-200 hover:border-brand-950 text-xs font-semibold text-brand-950 transition-colors shrink-0"
+              >
+                Lihat Semua Artikel
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {articles.map((art) => (
+                <article
+                  key={art.slug}
+                  className="bg-white rounded-xl border border-brand-200 hover:border-brand-950 overflow-hidden flex flex-col justify-between group transition-colors"
+                >
+                  <div>
+                    {art.featuredImageUrl && (
+                      <Link
+                        href={`/artikel/${art.slug}`}
+                        tabIndex={-1}
+                        aria-hidden="true"
+                        className="block aspect-[16/10] bg-brand-100 overflow-hidden border-b border-brand-200"
+                      >
+                        <img
+                          src={getAssetUrl(art.featuredImageUrl)}
+                          alt={art.featuredImageAlt || art.title}
+                          width={640}
+                          height={400}
+                          loading="lazy"
+                          className="w-full h-full object-cover"
+                        />
+                      </Link>
+                    )}
+                    <div className="p-5 space-y-2.5">
+                      <div className="flex flex-wrap items-center gap-3 text-xs text-brand-500">
+                        {art.category && (
+                          <span className="font-semibold text-gold-700">
+                            {art.category}
+                          </span>
+                        )}
+                        {art.publishedAt && (
+                          <time dateTime={art.publishedAt}>
+                            {formatDate(art.publishedAt)}
+                          </time>
+                        )}
+                      </div>
+                      <h3 className="font-display text-lg font-bold text-brand-950 group-hover:text-gold-700 transition-colors leading-snug">
+                        <Link href={`/artikel/${art.slug}`}>{art.title}</Link>
+                      </h3>
+                      {art.excerpt && (
+                        <p className="text-xs sm:text-sm text-brand-600 line-clamp-2 leading-relaxed">
+                          {art.excerpt}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  <div className="px-5 pb-5 pt-2">
+                    <Link
+                      href={`/artikel/${art.slug}`}
+                      className="text-xs font-semibold text-brand-950 underline decoration-gold-500 underline-offset-4 hover:text-gold-700"
+                    >
+                      Baca Artikel
+                    </Link>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* 8. MAPS LOKASI KANTOR TJ RENTCAR */}
+      <section className="bg-white py-14 sm:py-16 border-b border-brand-200">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div>
+            <RevealText
+              as="h2"
+              className="font-display tj-display-section font-bold text-brand-950"
+            >
+              Lokasi Pool &amp; Kantor TJ Rentcar
+            </RevealText>
+            <p className="text-sm text-brand-600 mt-1.5">
+              Kunjungi pool kami atau hubungi admin untuk penjemputan langsung
+              ke alamat Anda di Jakarta.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <div className="lg:col-span-5 bg-brand-950 text-white rounded-xl p-6 sm:p-8 flex flex-col justify-between gap-6">
+              <div className="space-y-4 text-sm">
+                <div>
+                  <span className="text-xs text-brand-300 block">
+                    Alamat Kantor
+                  </span>
+                  <p className="font-semibold text-white mt-1 leading-relaxed">
+                    {officeAddress}
+                  </p>
+                </div>
+
+                <div className="pt-4 border-t border-brand-800">
+                  <span className="text-xs text-brand-300 block">
+                    WhatsApp Reservasi
+                  </span>
+                  <a
+                    href={waLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-bold text-gold-300 hover:text-white mt-1 inline-block tabular-nums"
+                  >
+                    +{waNumber.replace(/\D/g, "")}
+                  </a>
+                </div>
+
+                <div className="pt-4 border-t border-brand-800">
+                  <span className="text-xs text-brand-300 block">Email</span>
+                  <a
+                    href={`mailto:${officeEmail}`}
+                    className="text-white hover:text-gold-300 mt-1 inline-block break-all"
+                  >
+                    {officeEmail}
+                  </a>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-3">
+                <a
+                  href={waLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-lg bg-gold-500 hover:bg-gold-400 text-brand-950 font-bold text-xs transition-colors"
+                >
+                  Chat WhatsApp Admin
+                </a>
+                <Link
+                  href="/kontak"
+                  className="inline-flex items-center justify-center min-h-[44px] px-5 rounded-lg bg-brand-900 hover:bg-brand-800 text-white font-semibold text-xs border border-brand-700 transition-colors"
+                >
+                  Kirim Pesan
+                </Link>
+              </div>
+            </div>
+
+            <div className="lg:col-span-7">
+              <OfficeLocationMap
+                address={officeAddress}
+                coordinates={settings?.publicCoordinates}
+                businessName={settings?.businessName || "TJ Rentcar"}
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 9. FAQ (ONLY WHEN REAL DATA EXISTS) */}
       {faqs.length > 0 && (
-        <section className="bg-brand-50 border-t border-brand-200 py-14 sm:py-16">
+        <section className="bg-brand-50 border-b border-brand-200 py-14 sm:py-16">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 className="font-display tj-display-section font-bold text-brand-950 mb-6">
+            <RevealText
+              as="h2"
+              className="font-display tj-display-section font-bold text-brand-950 mb-6"
+            >
               Pertanyaan Umum
-            </h2>
+            </RevealText>
 
             <div className="bg-white rounded-xl border border-brand-200 divide-y divide-brand-200 px-5 sm:px-6">
               {faqs.map((faq, idx) => (
@@ -502,8 +945,8 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* 6. CLOSING RESERVATION BAR */}
-      <section className="bg-brand-950 text-white py-12 sm:py-14 border-t border-brand-800">
+      {/* 10. CLOSING RESERVATION BAR */}
+      <section className="bg-brand-950 text-white py-12 sm:py-14">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="max-w-xl">
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-white">

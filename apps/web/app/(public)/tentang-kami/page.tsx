@@ -138,6 +138,33 @@ export default async function AboutPage() {
             </div>
           )}
 
+          <div className="rounded-xl border border-brand-200 bg-brand-50 p-4 sm:p-6 flex flex-col sm:flex-row items-center gap-6">
+            <div className="w-36 h-36 sm:w-44 sm:h-44 rounded-xl overflow-hidden border border-brand-200 bg-white shrink-0">
+              <img
+                src="/brand/direktur-utama.jpg"
+                alt="Direktur Utama TJ Rentcar - PT. TJB Nusantara Rental Car"
+                width={400}
+                height={400}
+                loading="lazy"
+                className="w-full h-full object-cover object-top"
+              />
+            </div>
+            <div className="space-y-2 text-center sm:text-left">
+              <p className="text-xs font-semibold text-gold-700">
+                Pimpinan Operasional
+              </p>
+              <h2 className="font-display text-lg sm:text-xl font-bold text-brand-950">
+                Direktur Utama &mdash; PT. TJB Nusantara Rental Car
+              </h2>
+              <p className="text-xs sm:text-sm text-brand-600 leading-relaxed max-w-xl">
+                Memastikan seluruh unit sewa di pool Tanjung Barat, Jagakarsa,
+                Jakarta Selatan selalu dalam kondisi bersih, terawat, dan siap
+                melayani perjalanan harian, mingguan, bulanan, maupun antar
+                jemput bandara.
+              </p>
+            </div>
+          </div>
+
           <dl className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-6 border-t border-brand-200">
             <div>
               <dt className="text-xs font-semibold text-gold-700">01</dt>
