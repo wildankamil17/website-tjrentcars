@@ -3,6 +3,8 @@
 @tailwind utilities;
 
 :root {
+  --font-sans: "Plus Jakarta Sans";
+  --font-display: "Outfit";
   --surface-paper: #ffffff;
   --surface-soft: #f5f4f1;
   --surface-obsidian: #0b0c0e;
