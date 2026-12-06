@@ -74,7 +74,7 @@ export default async function ContactPage() {
                         rel="noopener noreferrer"
                         className="text-base font-semibold text-gold-300 hover:text-white tabular-nums transition-colors"
                       >
-                        +{settings.whatsappNumber.replace(/\D/g, "")}
+                        +{String(settings.whatsappNumber).replace(/\D/g, "")}
                       </a>
                     ) : (
                       <span className="text-brand-200">

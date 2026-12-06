@@ -47,12 +47,14 @@ export function formatDate(isoString: string | null | undefined): string {
 }
 
 export function buildWhatsAppLink(
-  phoneNumber: string | null | undefined,
+  phoneNumber: string | number | null | undefined,
   message: string
 ): string {
-  if (!phoneNumber) return "#";
-  // Clean phone number (strip spaces, +, dashes)
-  let cleanNumber = phoneNumber.replace(/[\s\+\-\(\)]/g, "");
+  if (phoneNumber === null || phoneNumber === undefined || phoneNumber === "") {
+    return "#";
+  }
+  // Coerce to string in case a numeric setting was JSON-parsed as a number
+  let cleanNumber = String(phoneNumber).replace(/[\s\+\-\(\)]/g, "");
   if (cleanNumber.startsWith("0")) {
     cleanNumber = "62" + cleanNumber.substring(1);
   }

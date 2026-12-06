@@ -284,8 +284,8 @@ async function main() {
     console.log(`✓ ${item.name}`);
   }
 
-  // Sync official contact & address from Katalog 2026
-  const officialSettings: Array<[string, string]> = [
+  // Sync official contact & address from Katalog 2026 (JSON-encoded to match settings.controller.ts)
+  const officialSettings: Array<[string, unknown]> = [
     ["businessName", "TJ Rentcar"],
     ["whatsappNumber", "6289655195880"],
     ["email", "tjrentcarjakarta@gmail.com"],
@@ -293,10 +293,11 @@ async function main() {
       "publicAddress",
       "Jl. Muara 2 RT02/03 No.24 Tanjung Barat, Jagakarsa, Jakarta Selatan",
     ],
-    ["showPublicAddress", "true"],
+    ["showPublicAddress", true],
   ];
 
-  for (const [key, value] of officialSettings) {
+  for (const [key, rawValue] of officialSettings) {
+    const value = JSON.stringify(rawValue);
     await prisma.siteSetting.upsert({
       where: { key },
       update: { value },

@@ -78,7 +78,7 @@ export function Footer() {
                       onClick={() => trackClickWhatsApp("footer")}
                       className="text-gold-300 hover:text-white font-semibold tabular-nums transition-colors"
                     >
-                      +{settings.whatsappNumber.replace(/\D/g, "")}
+                      +{String(settings.whatsappNumber).replace(/\D/g, "")}
                     </a>
                   </dd>
                 </div>

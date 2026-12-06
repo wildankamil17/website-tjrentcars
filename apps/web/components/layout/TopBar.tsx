@@ -39,7 +39,7 @@ export function TopBar() {
               onClick={() => trackClickWhatsApp("topbar")}
               className="font-medium text-gold-300 hover:text-white transition-colors tabular-nums"
             >
-              WhatsApp: +{whatsappNumber.replace(/\D/g, "")}
+              WhatsApp: +{String(whatsappNumber).replace(/\D/g, "")}
             </a>
           ) : (
             <Link
