@@ -1,18 +1,7 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import {
-  Users,
-  Fuel,
-  Gauge,
-  Briefcase,
-  DoorClosed,
-  CheckCircle2,
-  Calendar,
-  Shield,
-  Car,
-  ArrowRight,
-} from "lucide-react";
+import { Car } from "lucide-react";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { AvailabilityChecker } from "@/components/vehicles/AvailabilityChecker";
 import { Vehicle } from "@/types";
@@ -23,11 +12,14 @@ interface Props {
   params: { slug: string };
 }
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000/api/v1";
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000/api/v1";
 
 async function getVehicle(slug: string): Promise<Vehicle | null> {
   try {
-    const res = await fetch(`${API_BASE}/public/vehicles/${slug}`, { next: { revalidate: 60 } });
+    const res = await fetch(`${API_BASE}/public/vehicles/${slug}`, {
+      next: { revalidate: 60 },
+    });
     if (!res.ok) return null;
     const json = await res.json();
     return json.data || null;
@@ -42,7 +34,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     return { title: "Mobil Tidak Ditemukan | TJ Rentcar" };
   }
 
-  const title = vehicle.metaTitle || `${vehicle.name} Jakarta | Harga dan Spesifikasi - TJ Rentcar`;
+  const title =
+    vehicle.metaTitle ||
+    `${vehicle.name} Jakarta | Harga dan Spesifikasi - TJ Rentcar`;
   const description =
     vehicle.metaDescription ||
     `Sewa mobil ${vehicle.name} di Jakarta. Cek tarif harian, mingguan, bulanan, ketersediaan unit, dan ajukan pemesanan di TJ Rentcar.`;
@@ -56,7 +50,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       title,
       description,
-      images: vehicle.ogImageUrl ? [{ url: getAssetUrl(vehicle.ogImageUrl) }] : undefined,
+      images: vehicle.ogImageUrl
+        ? [{ url: getAssetUrl(vehicle.ogImageUrl) }]
+        : undefined,
     },
   };
 }
@@ -80,33 +76,42 @@ export default async function VehicleDetailPage({ params }: Props) {
     <div>
       <Breadcrumbs items={breadcrumbs} />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
           {/* Main Column */}
           <div className="lg:col-span-7 space-y-8">
-            <div>
-              <div className="text-xs font-bold text-gold-700 uppercase tracking-widest mb-1.5">
-                {vehicle.brand} • {vehicle.category}
-              </div>
-              <h1 className="text-3xl sm:text-4xl font-extrabold text-brand-950 tracking-tight">
+            <div className="pb-5 border-b border-brand-200">
+              <p className="text-xs font-semibold text-gold-700 mb-1.5">
+                {vehicle.brand}, {vehicle.category}
+              </p>
+              <h1 className="font-display tj-display-page font-semibold text-brand-950">
                 {vehicle.name}
               </h1>
             </div>
 
             {/* Main Photo */}
-            <div className="rounded-2xl overflow-hidden border border-brand-200 bg-brand-50 aspect-[16/10] shadow-sm relative">
+            <div className="rounded-xl border border-brand-200 bg-brand-50 aspect-[16/10] overflow-hidden relative">
               {primaryPhoto ? (
                 <img
                   src={primaryPhoto}
-                  alt={vehicle.primaryImage?.altText || `Tampak armada ${vehicle.name} TJ Rentcar`}
+                  alt={
+                    vehicle.primaryImage?.altText ||
+                    `Tampak armada ${vehicle.name} TJ Rentcar`
+                  }
+                  width={960}
+                  height={600}
                   className="w-full h-full object-cover"
                   loading="eager"
+                  fetchPriority="high"
                 />
               ) : (
                 <div className="w-full h-full flex flex-col items-center justify-center text-brand-500 px-6 text-center">
-                  <Car className="w-12 h-12 text-gold-600/70 mb-2.5" />
-                  <span className="text-xs font-semibold uppercase tracking-wider">
-                    Foto Unit Segera Diperbarui Admin
+                  <Car
+                    className="w-10 h-10 text-brand-400 mb-2.5"
+                    aria-hidden="true"
+                  />
+                  <span className="text-xs font-medium">
+                    Foto unit sedang diperbarui admin
                   </span>
                 </div>
               )}
@@ -114,119 +119,109 @@ export default async function VehicleDetailPage({ params }: Props) {
 
             {/* Additional Photo Gallery */}
             {vehicle.images && vehicle.images.length > 1 && (
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {vehicle.images.map((img) => (
                   <div
                     key={img.id}
-                    className="rounded-xl overflow-hidden border border-brand-200 aspect-[4/3] bg-brand-50"
+                    className="overflow-hidden border border-brand-200 aspect-[4/3] bg-brand-50"
                   >
                     <img
                       src={getAssetUrl(img.url)}
                       alt={img.altText || vehicle.name}
-                      className="w-full h-full object-cover hover:scale-105 transition-transform"
+                      width={480}
+                      height={360}
+                      loading="lazy"
+                      className="w-full h-full object-cover"
                     />
                   </div>
                 ))}
               </div>
             )}
 
-            {/* Specifications Grid */}
-            <div className="bg-brand-50 border border-brand-200 rounded-2xl p-6">
-              <h2 className="text-base font-bold text-brand-950 mb-4">
-                Spesifikasi Kendaraan
+            {/* Specifications Ledger */}
+            <div className="bg-brand-50 rounded-xl border border-brand-200 p-6">
+              <h2 className="font-display text-lg font-semibold text-brand-950 mb-4 pb-3 border-b border-brand-200">
+                Spesifikasi kendaraan
               </h2>
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-xs sm:text-sm tabular-nums">
-                <div className="flex items-center space-x-2.5">
-                  <Users className="w-4 h-4 text-gold-700 shrink-0" />
-                  <div>
-                    <span className="text-brand-500 text-[11px] block">Kapasitas</span>
-                    <span className="font-semibold text-brand-950">
-                      {vehicle.seats ? `${vehicle.seats} Penumpang` : "-"}
-                    </span>
-                  </div>
+              <dl className="grid grid-cols-2 sm:grid-cols-3 gap-y-4 gap-x-6 text-sm tabular-nums">
+                <div>
+                  <dt className="text-xs text-brand-500">Kapasitas</dt>
+                  <dd className="font-semibold text-brand-950 mt-0.5">
+                    {vehicle.seats ? `${vehicle.seats} penumpang` : "-"}
+                  </dd>
                 </div>
 
-                <div className="flex items-center space-x-2.5">
-                  <Gauge className="w-4 h-4 text-gold-700 shrink-0" />
-                  <div>
-                    <span className="text-brand-500 text-[11px] block">Transmisi</span>
-                    <span className="font-semibold text-brand-950">
-                      {vehicle.transmission === "AUTOMATIC"
-                        ? "Otomatis (Matic)"
-                        : vehicle.transmission === "MANUAL"
-                        ? "Manual"
-                        : "-"}
-                    </span>
-                  </div>
+                <div>
+                  <dt className="text-xs text-brand-500">Transmisi</dt>
+                  <dd className="font-semibold text-brand-950 mt-0.5">
+                    {vehicle.transmission === "AUTOMATIC"
+                      ? "Otomatis (Matic)"
+                      : vehicle.transmission === "MANUAL"
+                      ? "Manual"
+                      : "-"}
+                  </dd>
                 </div>
 
-                <div className="flex items-center space-x-2.5">
-                  <Fuel className="w-4 h-4 text-gold-700 shrink-0" />
-                  <div>
-                    <span className="text-brand-500 text-[11px] block">Bahan Bakar</span>
-                    <span className="font-semibold text-brand-950">
-                      {vehicle.fuelType || "Bensin"}
-                    </span>
-                  </div>
+                <div>
+                  <dt className="text-xs text-brand-500">Bahan bakar</dt>
+                  <dd className="font-semibold text-brand-950 mt-0.5">
+                    {vehicle.fuelType || "Bensin"}
+                  </dd>
                 </div>
 
-                <div className="flex items-center space-x-2.5">
-                  <DoorClosed className="w-4 h-4 text-gold-700 shrink-0" />
-                  <div>
-                    <span className="text-brand-500 text-[11px] block">Jumlah Pintu</span>
-                    <span className="font-semibold text-brand-950">
-                      {vehicle.doors ? `${vehicle.doors} Pintu` : "-"}
-                    </span>
-                  </div>
+                <div>
+                  <dt className="text-xs text-brand-500">Jumlah pintu</dt>
+                  <dd className="font-semibold text-brand-950 mt-0.5">
+                    {vehicle.doors ? `${vehicle.doors} pintu` : "-"}
+                  </dd>
                 </div>
 
-                <div className="flex items-center space-x-2.5">
-                  <Briefcase className="w-4 h-4 text-gold-700 shrink-0" />
-                  <div>
-                    <span className="text-brand-500 text-[11px] block">Kapasitas Bagasi</span>
-                    <span className="font-semibold text-brand-950">
-                      {vehicle.luggageCapacity || "-"}
-                    </span>
-                  </div>
+                <div>
+                  <dt className="text-xs text-brand-500">Kapasitas bagasi</dt>
+                  <dd className="font-semibold text-brand-950 mt-0.5">
+                    {vehicle.luggageCapacity || "-"}
+                  </dd>
                 </div>
 
                 {vehicle.year && (
-                  <div className="flex items-center space-x-2.5">
-                    <Calendar className="w-4 h-4 text-gold-700 shrink-0" />
-                    <div>
-                      <span className="text-brand-500 text-[11px] block">Tahun Armada</span>
-                      <span className="font-semibold text-brand-950">{vehicle.year}</span>
-                    </div>
+                  <div>
+                    <dt className="text-xs text-brand-500">Tahun unit</dt>
+                    <dd className="font-semibold text-brand-950 mt-0.5">
+                      {vehicle.year}
+                    </dd>
                   </div>
                 )}
-              </div>
+              </dl>
             </div>
 
             {/* Features */}
             {vehicle.features && vehicle.features.length > 0 && (
               <div>
-                <h2 className="text-base font-bold text-brand-950 mb-3">
-                  Fitur &amp; Fasilitas
+                <h2 className="font-display text-lg font-semibold text-brand-950 mb-3">
+                  Fitur dan fasilitas
                 </h2>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                <ul className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                   {vehicle.features.map((feat, idx) => (
-                    <div
+                    <li
                       key={idx}
-                      className="flex items-center space-x-2 text-xs sm:text-sm text-brand-800 bg-white border border-brand-200 px-3 py-2 rounded-xl"
+                      className="flex items-center gap-2 text-xs sm:text-sm text-brand-800 bg-white border border-brand-200 px-3 py-2"
                     >
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <span
+                        aria-hidden="true"
+                        className="w-1.5 h-1.5 bg-gold-500 shrink-0"
+                      />
                       <span>{feat}</span>
-                    </div>
+                    </li>
                   ))}
-                </div>
+                </ul>
               </div>
             )}
 
             {/* Description */}
             {vehicle.description && (
               <div>
-                <h2 className="text-base font-bold text-brand-950 mb-2">
-                  Deskripsi Unit
+                <h2 className="font-display text-lg font-semibold text-brand-950 mb-2">
+                  Deskripsi unit
                 </h2>
                 <p className="text-sm text-brand-600 leading-relaxed whitespace-pre-line">
                   {vehicle.description}
@@ -237,36 +232,38 @@ export default async function VehicleDetailPage({ params }: Props) {
             {/* Rates Table */}
             {vehicle.rates && vehicle.rates.length > 0 && (
               <div>
-                <h2 className="text-base font-bold text-brand-950 mb-3">
-                  Daftar Tarif Sewa Resmi
+                <h2 className="font-display text-lg font-semibold text-brand-950 mb-3">
+                  Daftar tarif sewa resmi
                 </h2>
-                <div className="overflow-x-auto rounded-2xl border border-brand-200 shadow-sm">
+                <div className="overflow-x-auto rounded-xl border border-brand-200">
                   <table className="w-full text-left text-xs sm:text-sm tabular-nums">
                     <thead className="bg-brand-950 text-white font-semibold">
                       <tr>
-                        <th className="p-3.5">Pilihan Layanan</th>
+                        <th className="p-3.5">Layanan</th>
                         <th className="p-3.5">Durasi</th>
                         <th className="p-3.5">Tarif (IDR)</th>
                         <th className="p-3.5">Keterangan</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-brand-100 bg-white">
+                    <tbody className="divide-y divide-brand-200 bg-white">
                       {vehicle.rates.map((rate) => (
-                        <tr key={rate.id} className="hover:bg-brand-50/70">
+                        <tr key={rate.id} className="hover:bg-brand-50">
                           <td className="p-3.5 font-semibold text-brand-950">
-                            {rate.serviceType === "WITH_DRIVER" ? "Dengan Sopir" : "Lepas Kunci"}
+                            {rate.serviceType === "WITH_DRIVER"
+                              ? "Dengan sopir"
+                              : "Lepas kunci"}
                           </td>
                           <td className="p-3.5 text-brand-600">
                             {rate.billingUnit === "DAILY"
-                              ? "Harian (24 Jam)"
+                              ? "Harian (24 jam)"
                               : rate.billingUnit === "WEEKLY"
-                              ? "Mingguan (7 Hari)"
-                              : "Bulanan (30 Hari)"}
+                              ? "Mingguan (7 hari)"
+                              : "Bulanan (30 hari)"}
                           </td>
-                          <td className="p-3.5 font-extrabold text-brand-950">
+                          <td className="p-3.5 font-bold text-brand-950">
                             {formatRupiah(rate.amount)}
                           </td>
-                          <td className="p-3.5 text-brand-500 text-xs">
+                          <td className="p-3.5 text-brand-600 text-xs">
                             {rate.notes || "Sesuai ketentuan"}
                           </td>
                         </tr>
@@ -279,27 +276,35 @@ export default async function VehicleDetailPage({ params }: Props) {
           </div>
 
           {/* Sidebar Column */}
-          <div className="lg:col-span-5 space-y-6">
+          <div className="lg:col-span-5">
             <div className="lg:sticky lg:top-24 space-y-5">
-              <AvailabilityChecker vehicleId={vehicle.id} vehicleName={vehicle.name} />
+              <AvailabilityChecker
+                vehicleId={vehicle.id}
+                vehicleName={vehicle.name}
+              />
 
-              <div className="bg-brand-50 border border-brand-200 rounded-2xl p-5 text-xs text-brand-800 space-y-3">
-                <div className="flex items-center space-x-2 font-bold text-sm text-brand-950">
-                  <Shield className="w-4 h-4 text-gold-600" />
-                  <span>Jaminan Layanan TJ Rentcar</span>
-                </div>
-                <ul className="space-y-1.5 list-disc list-inside text-brand-600">
-                  <li>Booking baru diproses dengan status Pending sampai dikonfirmasi admin.</li>
-                  <li>Layanan lepas kunci mewajibkan verifikasi KTP dan SIM yang masih berlaku.</li>
-                  <li>Kebersihan dan kenyamanan kabin diperiksa sebelum serah terima unit.</li>
+              <div className="bg-brand-50 rounded-xl border border-brand-200 p-5 text-xs text-brand-700 space-y-3">
+                <h2 className="font-semibold text-sm text-brand-950">
+                  Ketentuan reservasi TJ Rentcar
+                </h2>
+                <ul className="space-y-1.5 list-disc list-inside text-brand-600 leading-relaxed">
+                  <li>
+                    Booking baru dicatat dengan status Pending sampai
+                    dikonfirmasi admin.
+                  </li>
+                  <li>
+                    Sewa lepas kunci mewajibkan verifikasi KTP dan SIM aktif.
+                  </li>
+                  <li>
+                    Kabin dan kondisi kendaraan diperiksa sebelum serah terima.
+                  </li>
                 </ul>
-                <div className="pt-1">
+                <div className="pt-2 border-t border-brand-200">
                   <Link
                     href={`/booking?vehicleId=${vehicle.id}`}
-                    className="inline-flex items-center space-x-1 text-xs font-bold text-brand-950 hover:text-gold-700 transition-colors"
+                    className="inline-flex items-center min-h-[44px] text-xs font-semibold text-brand-950 underline decoration-gold-500 underline-offset-4 hover:text-gold-700"
                   >
-                    <span>Langsung ke Formulir Booking</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-gold-600" />
+                    Langsung ke formulir booking
                   </Link>
                 </div>
               </div>

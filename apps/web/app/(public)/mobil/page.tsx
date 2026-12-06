@@ -13,11 +13,14 @@ export const metadata: Metadata = {
   },
 };
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000/api/v1";
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000/api/v1";
 
 async function getInitialVehicles(): Promise<Vehicle[]> {
   try {
-    const res = await fetch(`${API_BASE}/public/vehicles?limit=50`, { next: { revalidate: 60 } });
+    const res = await fetch(`${API_BASE}/public/vehicles?limit=50`, {
+      next: { revalidate: 60 },
+    });
     if (!res.ok) return [];
     const json = await res.json();
     return json.data || [];
@@ -35,23 +38,22 @@ export default async function MobilCatalogPage() {
     <div>
       <Breadcrumbs items={breadcrumbs} />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
-        <div className="mb-8 border-b border-brand-100 pb-6">
-          <div className="inline-flex items-center space-x-2 text-xs font-bold text-gold-700 uppercase tracking-widest mb-2">
-            <span className="w-6 h-0.5 bg-gold-500 inline-block" />
-            <span>Katalog Sewa Mobil Jakarta</span>
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-brand-950 tracking-tight">
-            Pilihan Mobil Rental TJ Rentcar di Jakarta
+      <section className="bg-brand-950 text-white border-b border-brand-800 py-10 sm:py-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h1 className="font-display tj-display-page font-bold text-white">
+            Katalog Armada Rental Jakarta
           </h1>
-          <p className="text-sm text-brand-600 mt-2.5 max-w-3xl leading-relaxed">
-            Bandingkan beragam kategori kendaraan dari MPV hemat, Medium MPV nyaman, hingga SUV tangguh. Seluruh unit terawat prima dan siap melayani rute Jakarta maupun perjalanan luar kota.
+          <p className="text-sm sm:text-base text-brand-200 mt-2.5 max-w-2xl leading-relaxed">
+            Bandingkan kapasitas penumpang, transmisi, dan tarif awal untuk
+            kebutuhan dalam kota Jakarta maupun perjalanan luar kota.
           </p>
         </div>
+      </section>
 
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
         <Suspense
           fallback={
-            <div className="py-12 text-center text-sm text-brand-500">
+            <div className="py-12 text-center text-sm text-brand-600">
               Memuat katalog armada...
             </div>
           }

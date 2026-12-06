@@ -11,12 +11,12 @@ interface BrandLogoProps {
 
 /**
  * Displays the official TJ Rentcar logo preserving its natural 1078x1052 ratio
- * without cropping, stretching, or tinting. Uses a clean light container when
- * placed on dark surfaces so black linework and typography stay legible.
+ * without cropping, stretching, or tinting. Uses a crisp light frame on dark
+ * surfaces so black linework and lettering stay legible.
  */
 export function BrandLogo({
   logoUrl,
-  alt = "TJ Rentcar - PT. TJB Nusantara Rental Car",
+  alt = "TJ Rentcar, PT. TJB Nusantara Rental Car",
   surface = "light",
   size = "md",
 }: BrandLogoProps) {
@@ -27,11 +27,11 @@ export function BrandLogo({
       ? "h-10 w-auto"
       : size === "lg"
       ? "h-16 w-auto"
-      : "h-12 sm:h-14 w-auto";
+      : "h-11 sm:h-12 w-auto";
 
   if (surface === "dark") {
     return (
-      <span className="inline-flex items-center justify-center rounded-xl bg-white p-1.5 border border-white/15 shrink-0">
+      <span className="inline-flex items-center justify-center rounded-lg bg-white p-1.5 border border-brand-700 shrink-0">
         <img
           src={src}
           alt={alt}

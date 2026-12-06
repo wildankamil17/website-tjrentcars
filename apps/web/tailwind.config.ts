@@ -10,34 +10,40 @@ const config: Config = {
     extend: {
       fontFamily: {
         sans: ["var(--font-sans)", "system-ui", "-apple-system", "sans-serif"],
+        display: ["var(--font-display)", "var(--font-sans)", "sans-serif"],
       },
       colors: {
-        // Derived from official TJ Rentcar logo ink (Obsidian Black & Warm Charcoal)
+        // Cool-neutral automotive slate to Obsidian Ink derived from the official TJ Rentcar crest
         brand: {
-          50: "#f7f6f3",
-          100: "#eceae3",
-          200: "#ddd9ce",
-          300: "#c5bfb0",
-          400: "#9b968a",
-          500: "#726e65",
-          600: "#52504a",
-          700: "#373634",
-          800: "#222326",
+          50: "#f5f4f1",
+          100: "#eae8e2",
+          200: "#d4d0c7",
+          300: "#b5b0a5",
+          400: "#857f74",
+          500: "#59554d",
+          600: "#4b4842",
+          700: "#34322e",
+          800: "#1e1f22",
           900: "#141518",
           950: "#0b0c0e",
         },
-        // Derived from official TJ Rentcar logo metallic gold (#BA9135)
+        // Brushed Metallic Gold from the TJ Rentcar crest (#BA9135)
         gold: {
           50: "#fbf8ee",
-          100: "#f5eed6",
+          100: "#f4ecd2",
           200: "#ead8a6",
-          300: "#ddc173",
-          400: "#cfa848",
+          300: "#e2c478",
+          400: "#cca44a",
           500: "#ba9135",
-          600: "#997222",
-          700: "#7d5b19",
-          800: "#654816",
+          600: "#96701e",
+          700: "#785814",
+          800: "#6b4d10",
           900: "#4f3813",
+        },
+        // Functional WhatsApp green verified at 5.87:1 contrast with white text
+        wa: {
+          600: "#157347",
+          700: "#115c39",
         },
       },
     },

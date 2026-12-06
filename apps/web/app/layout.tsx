@@ -1,13 +1,20 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Outfit, Plus_Jakarta_Sans } from "next/font/google";
 import Script from "next/script";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
   variable: "--font-sans",
+});
+
+const outfit = Outfit({
+  subsets: ["latin"],
+  weight: ["500", "600", "700", "800"],
+  display: "swap",
+  variable: "--font-display",
 });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
@@ -18,10 +25,10 @@ export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
     default: "Rental Mobil Jakarta | TJ Rentcar",
-    template: "%s | TJ Rentcar",
+    template: "%s",
   },
   description:
-    "Butuh rental mobil di Jakarta? Pilih layanan dengan sopir, lepas kunci, harian, mingguan, atau bulanan dari TJ Rentcar. Cek armada dan ajukan booking.",
+    "Rental mobil Jakarta dengan sopir dan lepas kunci dari TJ Rentcar. Pilihan sewa harian, mingguan, bulanan, antar jemput bandara, dan perjalanan luar kota.",
   applicationName: "TJ Rentcar",
   authors: [{ name: "TJ Rentcar" }],
   generator: "Next.js",
@@ -50,14 +57,14 @@ export const metadata: Metadata = {
     url: siteUrl,
     title: "Rental Mobil Jakarta | TJ Rentcar",
     description:
-      "Layanan rental mobil terpercaya di Jakarta. Pilihan sewa dengan sopir, lepas kunci, harian, dan antar jemput bandara dengan armada prima.",
+      "Layanan rental mobil Jakarta dengan sopir dan lepas kunci untuk sewa harian, mingguan, bulanan, dan antar jemput bandara.",
     siteName: "TJ Rentcar",
   },
   twitter: {
     card: "summary_large_image",
     title: "Rental Mobil Jakarta | TJ Rentcar",
     description:
-      "Layanan rental mobil terpercaya di Jakarta. Pilihan sewa dengan sopir, lepas kunci, harian, dan antar jemput bandara.",
+      "Layanan rental mobil Jakarta dengan sopir dan lepas kunci untuk sewa harian, mingguan, bulanan, dan antar jemput bandara.",
   },
   robots: {
     index: true,
@@ -79,8 +86,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="id" className={plusJakartaSans.variable}>
-      <body className="font-sans antialiased bg-white text-brand-950 selection:bg-gold-500 selection:text-brand-950">
+    <html lang="id" className={`${plusJakartaSans.variable} ${outfit.variable}`}>
+      <body className="font-sans antialiased bg-white text-brand-950 selection:bg-gold-200 selection:text-brand-950">
         {gaId && (
           <>
             <Script

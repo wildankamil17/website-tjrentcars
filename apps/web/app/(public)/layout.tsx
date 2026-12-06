@@ -6,7 +6,8 @@ import { SiteSettingsProvider } from "@/components/layout/SiteSettingsContext";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { SiteSettings } from "@/types";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000/api/v1";
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000/api/v1";
 
 async function getInitialSettings(): Promise<SiteSettings | null> {
   try {
@@ -31,10 +32,18 @@ export default async function PublicLayout({
   return (
     <SiteSettingsProvider initialSettings={settings}>
       <div className="min-h-screen flex flex-col bg-white text-brand-950">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[60] focus:px-4 focus:py-2.5 focus:bg-brand-950 focus:text-white focus:text-xs focus:font-semibold"
+        >
+          Langsung ke konten utama
+        </a>
         <JsonLd settings={settings} />
         <TopBar />
         <Navbar />
-        <main className="flex-1">{children}</main>
+        <main id="main-content" className="flex-1">
+          {children}
+        </main>
         <WhatsAppFloating />
         <Footer />
       </div>

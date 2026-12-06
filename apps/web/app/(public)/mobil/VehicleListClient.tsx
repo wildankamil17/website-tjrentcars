@@ -15,9 +15,15 @@ export function VehicleListClient({ initialVehicles }: VehicleListClientProps) {
   const searchParams = useSearchParams();
 
   const [search, setSearch] = useState(() => searchParams.get("search") || "");
-  const [category, setCategory] = useState(() => searchParams.get("category") || "");
-  const [transmission, setTransmission] = useState(() => searchParams.get("transmission") || "");
-  const [serviceType, setServiceType] = useState(() => searchParams.get("serviceType") || "");
+  const [category, setCategory] = useState(
+    () => searchParams.get("category") || ""
+  );
+  const [transmission, setTransmission] = useState(
+    () => searchParams.get("transmission") || ""
+  );
+  const [serviceType, setServiceType] = useState(
+    () => searchParams.get("serviceType") || ""
+  );
   const [sort, setSort] = useState(() => searchParams.get("sort") || "newest");
 
   useEffect(() => {
@@ -51,9 +57,14 @@ export function VehicleListClient({ initialVehicles }: VehicleListClientProps) {
         }
 
         if (serviceType) {
-          const hasMatchingRate = v.rates?.some((r) => r.serviceType === serviceType);
-          const serviceSlug = serviceType === "WITH_DRIVER" ? "dengan-sopir" : "lepas-kunci";
-          const hasMatchingService = v.services?.some((s) => s.slug === serviceSlug);
+          const hasMatchingRate = v.rates?.some(
+            (r) => r.serviceType === serviceType
+          );
+          const serviceSlug =
+            serviceType === "WITH_DRIVER" ? "dengan-sopir" : "lepas-kunci";
+          const hasMatchingService = v.services?.some(
+            (s) => s.slug === serviceSlug
+          );
           if (!hasMatchingRate && !hasMatchingService) {
             return false;
           }
@@ -101,33 +112,37 @@ export function VehicleListClient({ initialVehicles }: VehicleListClientProps) {
 
       <div className="flex justify-between items-center mb-6 text-xs text-brand-600 tabular-nums">
         <span>
-          Menampilkan <strong className="text-brand-950">{filteredVehicles.length}</strong> unit armada
+          Menampilkan{" "}
+          <strong className="text-brand-950">{filteredVehicles.length}</strong>{" "}
+          unit armada
         </span>
       </div>
 
       {filteredVehicles.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredVehicles.map((vehicle) => (
             <VehicleCard key={vehicle.id} vehicle={vehicle} />
           ))}
         </div>
       ) : (
-        <div className="bg-brand-50 border border-brand-200 rounded-2xl p-12 text-center my-8">
-          <div className="w-12 h-12 rounded-xl bg-brand-100 text-brand-600 flex items-center justify-center mx-auto mb-4">
-            <SearchX className="w-6 h-6" />
-          </div>
-          <h3 className="text-base font-bold text-brand-950">
-            Tidak ada kendaraan yang sesuai filter
-          </h3>
-          <p className="text-xs text-brand-600 max-w-md mx-auto mt-1.5 mb-5">
-            Coba ubah kata kunci pencarian atau bersihkan filter untuk melihat seluruh armada yang tersedia.
+        <div className="bg-brand-50 border border-brand-200 p-10 text-center my-8 max-w-lg mx-auto">
+          <SearchX
+            className="w-7 h-7 text-brand-500 mx-auto mb-3"
+            aria-hidden="true"
+          />
+          <h2 className="font-display text-lg font-semibold text-brand-950">
+            Tidak ada armada yang cocok dengan filter
+          </h2>
+          <p className="text-sm text-brand-600 mt-1.5 mb-5 leading-relaxed">
+            Ubah kata kunci pencarian atau reset filter untuk melihat seluruh
+            kendaraan yang tersedia.
           </p>
           <button
             type="button"
             onClick={handleReset}
-            className="px-4 py-2.5 bg-brand-950 text-white rounded-xl text-xs font-bold hover:bg-brand-800 transition-colors"
+            className="min-h-[44px] px-5 py-2.5 bg-brand-950 text-white text-xs font-semibold hover:bg-brand-800 transition-colors"
           >
-            Bersihkan Filter
+            Reset Semua Filter
           </button>
         </div>
       )}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Send, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
+import { CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
 import { api, ApiClientError } from "@/lib/api-client";
 import type { FieldErrors } from "@/lib/validation";
 import {
@@ -24,6 +24,7 @@ export function ContactFormClient() {
   const [contact, setContact] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
+  const [website, setWebsite] = useState("");
 
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -61,7 +62,10 @@ export function ContactFormClient() {
     }
   };
 
-  const validateField = (field: ContactField, value: string): string | null => {
+  const validateField = (
+    field: ContactField,
+    value: string
+  ): string | null => {
     switch (field) {
       case "name":
         return validatePersonName(value);
@@ -79,8 +83,8 @@ export function ContactFormClient() {
   const collectErrors = (): FieldErrors => {
     const next: FieldErrors = {};
     for (const field of CONTACT_FIELDS) {
-      const message = validateField(field, getFieldValue(field));
-      if (message) next[field] = message;
+      const msg = validateField(field, getFieldValue(field));
+      if (msg) next[field] = msg;
     }
     return next;
   };
@@ -88,29 +92,31 @@ export function ContactFormClient() {
   const focusFirstError = (next: FieldErrors) => {
     const first = CONTACT_FIELDS.find((field) => next[field]);
     if (!first) return;
-    const element = formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`);
+    const element = formRef.current?.querySelector<HTMLElement>(
+      `[name="${first}"]`
+    );
     element?.focus();
     element?.scrollIntoView({ behavior: "smooth", block: "center" });
   };
 
   const handleBlur = (field: ContactField) => {
-    const message = validateField(field, getFieldValue(field));
-    setErrors((prev) => ({ ...prev, [field]: message || "" }));
+    const msg = validateField(field, getFieldValue(field));
+    setErrors((prev) => ({ ...prev, [field]: msg || "" }));
   };
 
   const handleFieldChange = (field: ContactField, value: string) => {
     setFieldValue(field, value);
     if (errors[field]) {
-      const message = validateField(field, value);
-      setErrors((prev) => ({ ...prev, [field]: message || "" }));
+      const msg = validateField(field, value);
+      setErrors((prev) => ({ ...prev, [field]: msg || "" }));
     }
   };
 
   const fieldClass = (field: ContactField) =>
-    `w-full px-4 py-2.5 rounded-xl border text-sm text-brand-950 bg-brand-50/50 focus:bg-white focus:outline-none focus:ring-2 transition-colors ${
+    `w-full min-h-[44px] px-3.5 py-2.5 rounded-lg border text-sm text-brand-950 bg-brand-50 focus:bg-white placeholder:text-brand-500 transition-colors ${
       errors[field]
-        ? "border-red-400 focus:ring-red-200 focus:border-red-500"
-        : "border-brand-200 focus:ring-gold-500/30 focus:border-brand-950"
+        ? "border-red-600 focus:border-red-700"
+        : "border-brand-200 focus:border-brand-950"
     }`;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -134,6 +140,7 @@ export function ContactFormClient() {
         contact,
         email: email || null,
         message,
+        website,
       });
 
       setSuccess(true);
@@ -151,7 +158,9 @@ export function ContactFormClient() {
         }
         setErrorMsg(err.message);
       } else {
-        setErrorMsg("Gagal mengirim pesan. Silakan coba kembali atau hubungi WhatsApp.");
+        setErrorMsg(
+          "Gagal mengirim pesan. Silakan coba kembali atau hubungi WhatsApp."
+        );
       }
     } finally {
       setLoading(false);
@@ -159,27 +168,56 @@ export function ContactFormClient() {
   };
 
   return (
-    <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-4">
+    <form ref={formRef} onSubmit={handleSubmit} noValidate className="space-y-5">
+      <div aria-hidden="true" className="sr-only">
+        <label htmlFor="contact-website">Website</label>
+        <input
+          id="contact-website"
+          name="website"
+          type="text"
+          value={website}
+          onChange={(e) => setWebsite(e.target.value)}
+          tabIndex={-1}
+          autoComplete="off"
+        />
+      </div>
       {success && (
-        <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs sm:text-sm flex items-start space-x-3">
-          <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+        <div
+          role="status"
+          className="p-4 bg-emerald-50 border border-emerald-300 text-emerald-950 text-xs sm:text-sm flex items-start gap-3"
+        >
+          <CheckCircle2
+            className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5"
+            aria-hidden="true"
+          />
           <div>
-            <strong className="block font-bold">Pesan Berhasil Terkirim!</strong>
-            <span>Terima kasih, tim TJ Rentcar akan segera membalas pertanyaan Anda.</span>
+            <strong className="block font-semibold">Pesan terkirim</strong>
+            <span>
+              Terima kasih. Tim TJ Rentcar akan membalas pertanyaan Anda.
+            </span>
           </div>
         </div>
       )}
 
       {errorMsg && (
-        <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-xs sm:text-sm flex items-start space-x-3">
-          <AlertCircle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
+        <div
+          role="alert"
+          className="p-4 bg-red-50 border border-red-300 text-red-900 text-xs sm:text-sm flex items-start gap-3"
+        >
+          <AlertCircle
+            className="w-5 h-5 text-red-700 shrink-0 mt-0.5"
+            aria-hidden="true"
+          />
           <span>{errorMsg}</span>
         </div>
       )}
 
       <div>
-        <label htmlFor="contact-name" className="text-xs font-semibold text-slate-700 block mb-1.5">
-          Nama Lengkap *
+        <label
+          htmlFor="contact-name"
+          className="text-xs font-semibold text-brand-700 block mb-1.5"
+        >
+          Nama lengkap *
         </label>
         <input
           id="contact-name"
@@ -197,7 +235,10 @@ export function ContactFormClient() {
           className={fieldClass("name")}
         />
         {errors.name && (
-          <p id="contact-name-error" className="mt-1.5 text-[11px] font-medium text-red-600">
+          <p
+            id="contact-name-error"
+            className="mt-1.5 text-xs font-medium text-red-700"
+          >
             {errors.name}
           </p>
         )}
@@ -205,7 +246,10 @@ export function ContactFormClient() {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label htmlFor="contact-phone" className="text-xs font-semibold text-slate-700 block mb-1.5">
+          <label
+            htmlFor="contact-phone"
+            className="text-xs font-semibold text-brand-700 block mb-1.5"
+          >
             Nomor WhatsApp / HP *
           </label>
           <input
@@ -219,24 +263,35 @@ export function ContactFormClient() {
             autoComplete="tel"
             inputMode="tel"
             aria-invalid={Boolean(errors.contact)}
-            aria-describedby={errors.contact ? "contact-phone-error" : "contact-phone-hint"}
+            aria-describedby={
+              errors.contact ? "contact-phone-error" : "contact-phone-hint"
+            }
             placeholder="08xxxxxxxxxx"
             className={fieldClass("contact")}
           />
           {errors.contact ? (
-            <p id="contact-phone-error" className="mt-1.5 text-[11px] font-medium text-red-600">
+            <p
+              id="contact-phone-error"
+              className="mt-1.5 text-xs font-medium text-red-700"
+            >
               {errors.contact}
             </p>
           ) : (
-            <span id="contact-phone-hint" className="text-[11px] text-slate-400 mt-1 block">
+            <span
+              id="contact-phone-hint"
+              className="text-xs text-brand-500 mt-1.5 block"
+            >
               {PHONE_HINT}
             </span>
           )}
         </div>
 
         <div>
-          <label htmlFor="contact-email" className="text-xs font-semibold text-slate-700 block mb-1.5">
-            Alamat Email (Opsional)
+          <label
+            htmlFor="contact-email"
+            className="text-xs font-semibold text-brand-700 block mb-1.5"
+          >
+            Alamat email (opsional)
           </label>
           <input
             id="contact-email"
@@ -253,7 +308,10 @@ export function ContactFormClient() {
             className={fieldClass("email")}
           />
           {errors.email && (
-            <p id="contact-email-error" className="mt-1.5 text-[11px] font-medium text-red-600">
+            <p
+              id="contact-email-error"
+              className="mt-1.5 text-xs font-medium text-red-700"
+            >
               {errors.email}
             </p>
           )}
@@ -261,8 +319,11 @@ export function ContactFormClient() {
       </div>
 
       <div>
-        <label htmlFor="contact-message" className="text-xs font-semibold text-slate-700 block mb-1.5">
-          Pesan / Pertanyaan Anda *
+        <label
+          htmlFor="contact-message"
+          className="text-xs font-semibold text-brand-700 block mb-1.5"
+        >
+          Pesan / pertanyaan Anda *
         </label>
         <textarea
           id="contact-message"
@@ -273,12 +334,17 @@ export function ContactFormClient() {
           onBlur={() => handleBlur("message")}
           required
           aria-invalid={Boolean(errors.message)}
-          aria-describedby={errors.message ? "contact-message-error" : undefined}
-          placeholder="Tuliskan pertanyaan mengenai ketersediaan mobil, rute luar kota, atau sewa bulanan..."
+          aria-describedby={
+            errors.message ? "contact-message-error" : undefined
+          }
+          placeholder="Tuliskan pertanyaan mengenai ketersediaan mobil, rute luar kota, atau sewa bulanan"
           className={fieldClass("message")}
-        ></textarea>
+        />
         {errors.message && (
-          <p id="contact-message-error" className="mt-1.5 text-[11px] font-medium text-red-600">
+          <p
+            id="contact-message-error"
+            className="mt-1.5 text-xs font-medium text-red-700"
+          >
             {errors.message}
           </p>
         )}
@@ -287,18 +353,18 @@ export function ContactFormClient() {
       <button
         type="submit"
         disabled={loading}
-        className="w-full py-3.5 px-6 rounded-xl bg-brand-950 hover:bg-brand-800 text-white font-bold text-sm transition-colors shadow-sm flex items-center justify-center space-x-2 disabled:opacity-50"
+        className="w-full min-h-[48px] py-3 px-6 rounded-lg bg-brand-950 hover:bg-brand-800 active:bg-brand-900 text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
       >
         {loading ? (
           <>
-            <Loader2 className="w-4 h-4 animate-spin text-gold-400" />
-            <span>Mengirim Pesan...</span>
+            <Loader2
+              className="w-4 h-4 animate-spin text-gold-300"
+              aria-hidden="true"
+            />
+            <span>Mengirim pesan...</span>
           </>
         ) : (
-          <>
-            <Send className="w-4 h-4 text-gold-400" />
-            <span>Kirim Pesan Sekarang</span>
-          </>
+          <span>Kirim Pesan</span>
         )}
       </button>
     </form>

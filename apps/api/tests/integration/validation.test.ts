@@ -164,4 +164,29 @@ describe("Integration: contact validation", () => {
     expect(storedData.data.contact).toBe("6281377712345");
     expect(storedData.data.email).toBe("rizky@example.com");
   });
+
+  it("rejects bot submissions when honeypot field is filled on contact or booking", async () => {
+    const contactSpy = vi.spyOn(prisma.contactMessage, "create");
+    const bookingSpy = vi.spyOn(prisma.booking, "create");
+
+    const contactRes = await request(app)
+      .post("/api/v1/public/contact")
+      .send({
+        ...VALID_CONTACT,
+        website: "https://spam-bot.example",
+      });
+
+    expect(contactRes.status).toBe(400);
+    expect(contactSpy).not.toHaveBeenCalled();
+
+    const bookingRes = await request(app)
+      .post("/api/v1/public/bookings")
+      .send({
+        ...VALID_BOOKING,
+        website: "https://spam-bot.example",
+      });
+
+    expect(bookingRes.status).toBe(400);
+    expect(bookingSpy).not.toHaveBeenCalled();
+  });
 });

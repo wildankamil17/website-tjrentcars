@@ -1,8 +1,11 @@
 import { Metadata } from "next";
 import Link from "next/link";
-import { MessageCircle, Clock, ArrowRight, Home } from "lucide-react";
 import { BrandLogo } from "@/components/brand/BrandLogo";
-import { formatRupiah, formatDateTime, buildWhatsAppLink } from "@/lib/formatters";
+import {
+  formatRupiah,
+  formatDateTime,
+  buildWhatsAppLink,
+} from "@/lib/formatters";
 
 export const metadata: Metadata = {
   title: "Permintaan Booking Berhasil | TJ Rentcar Jakarta",
@@ -14,11 +17,14 @@ export const metadata: Metadata = {
   },
 };
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000/api/v1";
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000/api/v1";
 
 async function getSettings() {
   try {
-    const res = await fetch(`${API_BASE}/public/settings`, { next: { revalidate: 300 } });
+    const res = await fetch(`${API_BASE}/public/settings`, {
+      next: { revalidate: 300 },
+    });
     if (!res.ok) return null;
     const json = await res.json();
     return json.data || null;
@@ -30,107 +36,122 @@ async function getSettings() {
 export default async function BookingSuccessPage({
   searchParams,
 }: {
-  searchParams: { code?: string; vehicle?: string; pickup?: string; return?: string; total?: string };
+  searchParams: {
+    code?: string;
+    vehicle?: string;
+    pickup?: string;
+    return?: string;
+    total?: string;
+  };
 }) {
   const settings = await getSettings();
   const bookingCode = searchParams.code || "TJ-PENDING";
   const vehicleName = searchParams.vehicle || "Armada TJ Rentcar";
-  const pickupAt = searchParams.pickup ? formatDateTime(searchParams.pickup) : "-";
-  const returnAt = searchParams.return ? formatDateTime(searchParams.return) : "-";
-  const totalAmount = searchParams.total ? parseInt(searchParams.total, 10) : null;
+  const pickupAt = searchParams.pickup
+    ? formatDateTime(searchParams.pickup)
+    : "-";
+  const returnAt = searchParams.return
+    ? formatDateTime(searchParams.return)
+    : "-";
+  const totalAmount = searchParams.total
+    ? parseInt(searchParams.total, 10)
+    : null;
 
   const waMessage = `Halo Admin TJ Rentcar, saya baru saja mengajukan booking melalui website dengan Kode Booking: ${bookingCode} untuk unit ${vehicleName}. Mohon konfirmasi ketersediaan dan proses selanjutnya.`;
   const waLink = buildWhatsAppLink(settings?.whatsappNumber, waMessage);
 
   return (
-    <div className="max-w-2xl mx-auto px-4 sm:px-6 py-14 sm:py-16">
-      <div className="bg-white rounded-2xl border border-brand-200 border-t-4 border-t-gold-500 shadow-lg overflow-hidden p-7 sm:p-10 text-center space-y-6">
-        <div className="flex justify-center">
-          <BrandLogo logoUrl={settings?.logoUrl} surface="light" size="md" />
-        </div>
-
-        <div className="w-14 h-14 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center mx-auto border border-amber-200">
-          <Clock className="w-7 h-7" />
-        </div>
-
-        <div>
-          <span className="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold uppercase tracking-wider mb-2.5">
-            Status: Menunggu Konfirmasi (Pending)
-          </span>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-brand-950 tracking-tight">
-            Permintaan Booking Telah Diterima
-          </h1>
-          <p className="text-xs sm:text-sm text-brand-600 mt-2 max-w-md mx-auto leading-relaxed">
-            Terima kasih. Permintaan rental Anda telah tersimpan di sistem kami. Tim admin kami akan segera memeriksa ketersediaan fisik armada dan menghubungi Anda.
-          </p>
-        </div>
-
-        {/* Booking Code Card */}
-        <div className="bg-brand-50 border border-brand-200 rounded-2xl p-5 text-left space-y-3 tabular-nums">
-          <div className="flex justify-between items-center pb-3 border-b border-brand-200">
-            <span className="text-xs font-semibold text-brand-600">Kode Booking Anda:</span>
-            <span className="text-base font-extrabold text-brand-950 font-mono tracking-wider">
-              {bookingCode}
+    <div className="bg-brand-50 py-12 sm:py-16">
+      <div className="max-w-2xl mx-auto px-4 sm:px-6">
+        <div className="bg-white rounded-xl border border-brand-200 p-6 sm:p-10 space-y-6">
+          <div className="flex items-center justify-between gap-4 pb-5 border-b border-brand-200">
+            <BrandLogo logoUrl={settings?.logoUrl} surface="light" size="sm" />
+            <span className="px-3 py-1 bg-amber-50 border border-amber-300 text-amber-950 text-xs font-semibold">
+              Status: Menunggu Konfirmasi (Pending)
             </span>
           </div>
 
-          <div className="text-xs text-brand-700 space-y-1.5">
+          <div>
+            <h1 className="font-display text-2xl sm:text-3xl font-semibold text-brand-950">
+              Permintaan booking telah dicatat
+            </h1>
+            <p className="text-sm text-brand-600 mt-2 leading-relaxed">
+              Terima kasih. Data reservasi Anda telah tersimpan. Admin TJ
+              Rentcar akan memeriksa ketersediaan fisik kendaraan dan
+              menghubungi Anda.
+            </p>
+          </div>
+
+          {/* Booking Receipt Ledger */}
+          <dl className="bg-brand-50 rounded-xl border border-brand-200 p-5 space-y-3 text-xs sm:text-sm tabular-nums">
+            <div className="flex justify-between items-baseline pb-3 border-b border-brand-200">
+              <dt className="font-semibold text-brand-700">Kode booking</dt>
+              <dd className="text-base font-bold text-brand-950 font-mono tracking-wider">
+                {bookingCode}
+              </dd>
+            </div>
+
             <div className="flex justify-between gap-4">
-              <span className="text-brand-500">Armada:</span>
-              <span className="font-semibold text-brand-950 text-right">{vehicleName}</span>
+              <dt className="text-brand-600">Armada</dt>
+              <dd className="font-semibold text-brand-950 text-right">
+                {vehicleName}
+              </dd>
             </div>
             <div className="flex justify-between gap-4">
-              <span className="text-brand-500">Jadwal Jemput:</span>
-              <span className="font-semibold text-brand-950 text-right">{pickupAt}</span>
+              <dt className="text-brand-600">Jadwal jemput</dt>
+              <dd className="font-semibold text-brand-950 text-right">
+                {pickupAt}
+              </dd>
             </div>
             <div className="flex justify-between gap-4">
-              <span className="text-brand-500">Jadwal Selesai:</span>
-              <span className="font-semibold text-brand-950 text-right">{returnAt}</span>
+              <dt className="text-brand-600">Jadwal selesai</dt>
+              <dd className="font-semibold text-brand-950 text-right">
+                {returnAt}
+              </dd>
             </div>
             {totalAmount !== null && !Number.isNaN(totalAmount) && (
-              <div className="flex justify-between pt-2 border-t border-brand-200 text-sm font-extrabold text-brand-950">
-                <span>Estimasi Biaya:</span>
-                <span>{formatRupiah(totalAmount)}</span>
+              <div className="flex justify-between pt-3 border-t border-brand-200 text-sm sm:text-base font-bold text-brand-950">
+                <dt>Estimasi biaya</dt>
+                <dd>{formatRupiah(totalAmount)}</dd>
               </div>
             )}
+          </dl>
+
+          {/* Actions */}
+          <div className="space-y-3 pt-1">
+            {settings?.whatsappNumber ? (
+              <a
+                href={waLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full min-h-[48px] flex items-center justify-center py-3 px-6 rounded-lg bg-wa-600 hover:bg-wa-700 text-white font-semibold text-sm transition-colors"
+              >
+                Konfirmasi via WhatsApp
+              </a>
+            ) : null}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Link
+                href="/"
+                className="flex items-center justify-center min-h-[44px] py-2.5 px-4 rounded-lg border border-brand-200 text-brand-950 hover:border-brand-950 hover:bg-brand-50 text-xs font-semibold transition-colors"
+              >
+                Kembali ke Beranda
+              </Link>
+              <Link
+                href="/mobil"
+                className="flex items-center justify-center min-h-[44px] py-2.5 px-4 rounded-lg bg-brand-950 hover:bg-brand-800 text-white text-xs font-semibold transition-colors"
+              >
+                Lihat Katalog Mobil
+              </Link>
+            </div>
           </div>
+
+          <p className="text-xs text-brand-500 leading-relaxed pt-2 border-t border-brand-100">
+            Catatan: Permintaan booking baru belum mengunci kendaraan secara
+            permanen sampai admin memverifikasi ketersediaan dan menyetujui
+            jadwal.
+          </p>
         </div>
-
-        {/* Actions */}
-        <div className="space-y-3 pt-1">
-          {settings?.whatsappNumber ? (
-            <a
-              href={waLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full flex items-center justify-center space-x-2 py-3.5 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm transition-colors shadow-sm"
-            >
-              <MessageCircle className="w-5 h-5" />
-              <span>Konfirmasi Cepat via WhatsApp</span>
-            </a>
-          ) : null}
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <Link
-              href="/"
-              className="flex items-center justify-center space-x-1.5 py-3 px-4 rounded-xl border border-brand-200 text-brand-700 hover:bg-brand-50 text-xs font-semibold transition-colors"
-            >
-              <Home className="w-4 h-4 text-brand-500" />
-              <span>Kembali ke Beranda</span>
-            </Link>
-            <Link
-              href="/mobil"
-              className="flex items-center justify-center space-x-1.5 py-3 px-4 rounded-xl bg-brand-950 hover:bg-brand-800 text-white text-xs font-bold transition-colors"
-            >
-              <span>Katalog Mobil</span>
-              <ArrowRight className="w-4 h-4 ml-1 text-gold-400" />
-            </Link>
-          </div>
-        </div>
-
-        <p className="text-[11px] text-brand-500 leading-normal">
-          *Catatan: Permintaan booking baru ini belum mengunci kendaraan secara permanen sampai admin melakukan verifikasi ketersediaan dan menyetujui jadwal.
-        </p>
       </div>
     </div>
   );

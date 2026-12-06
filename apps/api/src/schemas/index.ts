@@ -106,6 +106,14 @@ export const contactMessageBodySchema = trimmedString("Pesan")
     if (message) ctx.addIssue({ code: z.ZodIssueCode.custom, message });
   });
 
+// Honeypot anti-bot field: hidden from legitimate users, must remain empty
+export const honeypotSchema = z
+  .union([z.string(), z.null()])
+  .optional()
+  .refine((value) => !value || value.trim() === "", {
+    message: "Permintaan tidak valid.",
+  });
+
 // Auth
 export const loginSchema = z.object({
   email: z.string().email("Format email tidak valid").toLowerCase().trim(),
@@ -207,6 +215,7 @@ export const createBookingSchema = z.object({
   pickupLocation: pickupLocationSchema,
   returnLocation: optionalLocationSchema,
   customerNote: optionalCustomerNoteSchema,
+  website: honeypotSchema,
   acceptedTerms: z.literal(true, {
     errorMap: () => ({ message: "Anda harus menyetujui syarat & ketentuan serta kebijakan privasi." }),
   }),
@@ -306,4 +315,5 @@ export const contactSchema = z.object({
   contact: whatsAppNumberSchema,
   email: optionalEmailSchema,
   message: contactMessageBodySchema,
+  website: honeypotSchema,
 });

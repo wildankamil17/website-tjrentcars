@@ -4,23 +4,60 @@ import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 export const metadata: Metadata = {
   title: "Kebijakan Privasi | TJ Rentcar Jakarta",
   description:
-    "Kebijakan privasi TJ Rentcar Jakarta menjelaskan bagaimana data pribadi Anda dikumpulkan, digunakan, dan dilindungi secara aman.",
+    "Kebijakan privasi TJ Rentcar Jakarta menjelaskan bagaimana data pribadi Anda dikumpulkan, digunakan, dan dilindungi.",
   alternates: {
     canonical: "/kebijakan-privasi",
   },
 };
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000/api/v1";
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000/api/v1";
 
 async function getPageData() {
   try {
-    const res = await fetch(`${API_BASE}/public/pages/kebijakan-privasi`, { next: { revalidate: 300 } });
+    const res = await fetch(`${API_BASE}/public/pages/kebijakan-privasi`, {
+      next: { revalidate: 300 },
+    });
     if (!res.ok) return null;
     const json = await res.json();
     return json.data || null;
   } catch {
     return null;
   }
+}
+
+function renderStructuredContent(raw: string) {
+  return raw
+    .trim()
+    .split(/\n{2,}/)
+    .map((block, i) => {
+      const trimmed = block.trim();
+      if (trimmed.startsWith("### ")) {
+        const lines = trimmed.split("\n");
+        const heading = lines[0].replace(/^###\s+/, "");
+        const rest = lines.slice(1).join("\n").trim();
+        return (
+          <section key={i} className="space-y-2.5">
+            <h2 className="font-display text-xl font-semibold text-brand-950">
+              {heading}
+            </h2>
+            {rest ? (
+              <p className="text-sm sm:text-base text-brand-700 leading-relaxed whitespace-pre-line">
+                {rest}
+              </p>
+            ) : null}
+          </section>
+        );
+      }
+      return (
+        <p
+          key={i}
+          className="text-sm sm:text-base text-brand-700 leading-relaxed whitespace-pre-line"
+        >
+          {trimmed}
+        </p>
+      );
+    });
 }
 
 export default async function PrivacyPolicyPage() {
@@ -34,33 +71,63 @@ export default async function PrivacyPolicyPage() {
     <div>
       <Breadcrumbs items={breadcrumbs} />
 
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="mb-8 border-b border-brand-100 pb-6">
-          <div className="inline-flex items-center space-x-2 text-xs font-bold text-gold-700 uppercase tracking-widest mb-2">
-            <span className="w-6 h-0.5 bg-gold-500 inline-block" />
-            <span>Privasi & Perlindungan Data</span>
-          </div>
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-brand-950 tracking-tight">
+      <section className="bg-brand-950 text-white border-b border-brand-800 py-10 sm:py-12">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h1 className="font-display tj-display-page font-bold text-white">
             Kebijakan Privasi
           </h1>
-          <p className="text-xs sm:text-sm text-brand-600 mt-2">
-            Komitmen TJ Rentcar dalam menjaga keamanan dan kerahasiaan data pribadi seluruh pelanggan kami.
+          <p className="text-sm text-brand-200 mt-2.5 leading-relaxed max-w-2xl">
+            Penjelasan mengenai pengumpulan, penggunaan, dan perlindungan data
+            pelanggan TJ Rentcar Jakarta.
           </p>
         </div>
+      </section>
 
-        <div className="bg-white rounded-2xl border border-brand-200 p-7 sm:p-10 shadow-sm">
-          <div className="prose max-w-none text-brand-700 text-sm sm:text-base leading-relaxed whitespace-pre-line">
-            {page?.content || `
-### Perlindungan Data Pribadi
-TJ Rentcar menghargai dan melindungi privasi data pelanggan kami. Informasi yang kami kumpulkan saat Anda mengajukan booking (nama lengkap, nomor telepon/WhatsApp, email, dan alamat penjemputan) hanya digunakan untuk:
-1. Memproses dan mengonfirmasi reservasi kendaraan yang Anda pilih.
-2. Menghubungi Anda terkait jadwal, penjemputan, dan koordinasi armada.
-3. Kebutuhan verifikasi dokumen identitas untuk layanan lepas kunci.
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div className="bg-white rounded-xl border border-brand-200 p-6 sm:p-10">
+          {page?.content ? (
+            <div className="space-y-6">{renderStructuredContent(page.content)}</div>
+          ) : (
+            <div className="space-y-8">
+              <section className="space-y-2.5">
+                <h2 className="font-display text-xl font-semibold text-brand-950">
+                  Perlindungan data pribadi
+                </h2>
+                <p className="text-sm sm:text-base text-brand-700 leading-relaxed">
+                  TJ Rentcar menghargai dan melindungi privasi data pelanggan.
+                  Informasi yang dikumpulkan saat Anda mengajukan booking (nama
+                  lengkap, nomor telepon/WhatsApp, email, dan alamat
+                  penjemputan) hanya digunakan untuk:
+                </p>
+                <ol className="list-decimal list-inside space-y-2 text-sm sm:text-base text-brand-700 leading-relaxed">
+                  <li>
+                    Memproses dan mengonfirmasi reservasi kendaraan yang Anda
+                    pilih.
+                  </li>
+                  <li>
+                    Menghubungi Anda terkait jadwal, penjemputan, dan koordinasi
+                    armada.
+                  </li>
+                  <li>
+                    Kebutuhan verifikasi dokumen identitas khusus layanan lepas
+                    kunci.
+                  </li>
+                </ol>
+              </section>
 
-### Penyimpanan dan Keamanan Data
-Data pribadi Anda disimpan secara aman dan tidak akan diperjualbelikan kepada pihak ketiga manapun untuk tujuan periklanan atau spam. Kami menerapkan pembatasan akses ketat pada sistem backend kami sehingga hanya admin resmi yang berwenang yang dapat melihat data pemesanan.
-            `}
-          </div>
+              <section className="space-y-2.5 pt-6 border-t border-brand-200">
+                <h2 className="font-display text-xl font-semibold text-brand-950">
+                  Penyimpanan dan keamanan data
+                </h2>
+                <p className="text-sm sm:text-base text-brand-700 leading-relaxed">
+                  Data pribadi Anda disimpan secara aman dan tidak
+                  diperjualbelikan kepada pihak ketiga untuk periklanan atau
+                  spam. Pembatasan akses diterapkan pada sistem backend sehingga
+                  hanya admin berwenang yang dapat melihat data pemesanan.
+                </p>
+              </section>
+            </div>
+          )}
         </div>
       </div>
     </div>

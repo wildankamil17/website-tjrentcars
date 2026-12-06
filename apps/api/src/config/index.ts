@@ -31,6 +31,27 @@ if (!parsed.success) {
   process.exit(1);
 }
 
+if (parsed.data.NODE_ENV === "production") {
+  const secretKeys = [
+    ["SESSION_SECRET", parsed.data.SESSION_SECRET],
+    ["ACCESS_TOKEN_SECRET", parsed.data.ACCESS_TOKEN_SECRET],
+    ["REFRESH_TOKEN_SECRET", parsed.data.REFRESH_TOKEN_SECRET],
+  ] as const;
+
+  for (const [name, value] of secretKeys) {
+    if (
+      value.length < 32 ||
+      value.startsWith("dev_super_secret_") ||
+      value.startsWith("replace_with_")
+    ) {
+      console.error(
+        `❌ ${name} wajib diisi secret acak minimal 32 karakter untuk production.`
+      );
+      process.exit(1);
+    }
+  }
+}
+
 export const config = {
   ...parsed.data,
   isProd: parsed.data.NODE_ENV === "production",

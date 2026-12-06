@@ -45,6 +45,22 @@ import {
 
 export const app = express();
 
+app.disable("x-powered-by");
+
+if (config.isProd) {
+  app.set("trust proxy", 1);
+}
+
+const allowedOrigins = Array.from(
+  new Set(
+    [
+      config.FRONTEND_URL,
+      config.PUBLIC_SITE_URL,
+      ...(!config.isProd ? ["http://localhost:3000"] : []),
+    ].filter(Boolean)
+  )
+);
+
 // Security & Parsing Middlewares
 app.use(
   helmet({
@@ -54,7 +70,7 @@ app.use(
 
 app.use(
   cors({
-    origin: [config.FRONTEND_URL, config.PUBLIC_SITE_URL, "http://localhost:3000"],
+    origin: allowedOrigins,
     credentials: true,
     methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
@@ -76,8 +92,11 @@ app.get("/health", (_req: Request, res: Response) => {
   res.status(200).json({ status: "ok", timestamp: new Date().toISOString() });
 });
 
-// OpenAPI Spec endpoint
+// OpenAPI Spec endpoint (disabled in production)
 app.get(`${config.API_BASE_PATH}/docs`, (_req: Request, res: Response) => {
+  if (config.isProd) {
+    return res.status(404).json({ error: "Not found" });
+  }
   const docsPath = path.resolve(process.cwd(), "src/docs/openapi.json");
   if (fs.existsSync(docsPath)) {
     const spec = JSON.parse(fs.readFileSync(docsPath, "utf-8"));

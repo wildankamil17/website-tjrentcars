@@ -3,17 +3,74 @@
 @tailwind utilities;
 
 :root {
-  --foreground-rgb: 20, 21, 24;
-  --background-start-rgb: 247, 246, 243;
-  --background-end-rgb: 255, 255, 255;
-  --primary-color: #0b0c0e;
-  --accent-color: #ba9135;
+  --surface-paper: #ffffff;
+  --surface-soft: #f5f4f1;
+  --surface-obsidian: #0b0c0e;
+  --ink-primary: #0b0c0e;
+  --ink-secondary: #4b4842;
+  --accent-gold: #ba9135;
+  --accent-gold-ink: #785814;
+  --rule-hairline: #d4d0c7;
 }
 
-body {
-  color: rgb(var(--foreground-rgb));
-  background: #ffffff;
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+@layer base {
+  html {
+    color: var(--ink-primary);
+    background-color: var(--surface-paper);
+  }
+
+  body {
+    color: var(--ink-primary);
+    background-color: var(--surface-paper);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    overflow-x: clip;
+  }
+
+  /* R-39: Pointer cursor affordance on all enabled interactive controls */
+  a[href],
+  button:not(:disabled),
+  summary,
+  select:not(:disabled),
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  [role="tab"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  select:disabled,
+  input:disabled,
+  textarea:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
+  /* R-32: High-contrast visible keyboard focus indicator */
+  :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--accent-gold);
+    outline-offset: 2px;
+  }
+}
+
+/* Fluid geometric automotive display headings */
+.tj-display-hero {
+  font-size: clamp(2.125rem, 1.5rem + 2.4vw, 3.5rem);
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}
+
+.tj-display-section {
+  font-size: clamp(1.625rem, 1.25rem + 1.3vw, 2.35rem);
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+}
+
+.tj-display-page {
+  font-size: clamp(1.85rem, 1.4rem + 1.6vw, 2.85rem);
+  line-height: 1.12;
+  letter-spacing: -0.022em;
 }
 
 .tabular-nums {
@@ -26,14 +83,14 @@ body {
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #f7f6f3;
+  background: #f5f4f1;
 }
 ::-webkit-scrollbar-thumb {
-  background: #c5bfb0;
+  background: #b5b0a5;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #9b968a;
+  background: #59554d;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -1,7 +1,6 @@
 import { Metadata } from "next";
 import { Breadcrumbs } from "@/components/seo/Breadcrumbs";
 import { BrandLogo } from "@/components/brand/BrandLogo";
-import { ShieldCheck, HeartHandshake, Car } from "lucide-react";
 
 export const metadata: Metadata = {
   title: "Tentang TJ Rentcar | Rental Mobil Jakarta",
@@ -12,17 +11,54 @@ export const metadata: Metadata = {
   },
 };
 
-const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000/api/v1";
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:4000/api/v1";
 
 async function getPageData() {
   try {
-    const res = await fetch(`${API_BASE}/public/pages/tentang-kami`, { next: { revalidate: 300 } });
+    const res = await fetch(`${API_BASE}/public/pages/tentang-kami`, {
+      next: { revalidate: 300 },
+    });
     if (!res.ok) return null;
     const json = await res.json();
     return json.data || null;
   } catch {
     return null;
   }
+}
+
+function renderStructuredContent(raw: string) {
+  return raw
+    .trim()
+    .split(/\n{2,}/)
+    .map((block, i) => {
+      const trimmed = block.trim();
+      if (trimmed.startsWith("### ")) {
+        const lines = trimmed.split("\n");
+        const heading = lines[0].replace(/^###\s+/, "");
+        const rest = lines.slice(1).join("\n").trim();
+        return (
+          <section key={i} className="space-y-2.5">
+            <h2 className="font-display text-xl font-semibold text-brand-950">
+              {heading}
+            </h2>
+            {rest ? (
+              <p className="text-sm sm:text-base text-brand-700 leading-relaxed whitespace-pre-line">
+                {rest}
+              </p>
+            ) : null}
+          </section>
+        );
+      }
+      return (
+        <p
+          key={i}
+          className="text-sm sm:text-base text-brand-700 leading-relaxed whitespace-pre-line"
+        >
+          {trimmed}
+        </p>
+      );
+    });
 }
 
 export default async function AboutPage() {
@@ -34,77 +70,114 @@ export default async function AboutPage() {
     <div>
       <Breadcrumbs items={breadcrumbs} />
 
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 border-b border-brand-100 pb-8">
+      <section className="bg-brand-950 text-white border-b border-brand-800 py-10 sm:py-12">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center space-x-2 text-xs font-bold text-gold-700 uppercase tracking-widest mb-2">
-              <span className="w-6 h-0.5 bg-gold-500 inline-block" />
-              <span>Profil Perusahaan</span>
-            </div>
-            <h1 className="text-3xl sm:text-5xl font-extrabold text-brand-950 tracking-tight">
+            <p className="text-xs font-semibold text-gold-300 mb-2">
+              PT. TJB Nusantara Rental Car
+            </p>
+            <h1 className="font-display tj-display-page font-bold text-white">
               Tentang TJ Rentcar
             </h1>
-            <p className="text-sm sm:text-base text-brand-600 mt-3 leading-relaxed">
-              Mitra transportasi rental mobil terpercaya di wilayah Jakarta, menyediakan armada terawat dan pengemudi profesional untuk kenyamanan mobilitas Anda.
+            <p className="text-sm sm:text-base text-brand-200 mt-3 leading-relaxed">
+              Layanan rental mobil yang beroperasi di Jakarta dengan pilihan
+              sewa dengan sopir, lepas kunci, harian, mingguan, bulanan, antar
+              jemput bandara, serta perjalanan luar kota.
             </p>
           </div>
-          <BrandLogo surface="light" size="lg" />
+          <BrandLogo surface="dark" size="lg" />
         </div>
+      </section>
 
-        {/* Content Body */}
-        <div className="bg-white rounded-2xl border border-brand-200 p-7 sm:p-11 shadow-sm space-y-8">
-          <div className="prose max-w-none text-brand-700 text-sm sm:text-base leading-relaxed whitespace-pre-line">
-            {page?.content ||
-              `### Profil Perusahaan
-TJ Rentcar adalah penyedia jasa rental mobil terpercaya yang beroperasi di wilayah Jakarta. Kami berkomitmen memberikan layanan transportasi yang aman, nyaman, dan tepat waktu untuk berbagai kebutuhan masyarakat, mulai dari urusan personal, wisata keluarga, hingga keperluan korporasi.
-
-### Visi Kami
-Menjadi mitra transportasi rental mobil pilihan utama di Jakarta yang dikenal atas keandalan armada, integritas layanan, dan transparansi tarif.
-
-### Nilai Layanan
-- **Unit Terawat:** Setiap kendaraan selalu diperiksa secara berkala sebelum diserahkan kepada pelanggan.
-- **Transparansi:** Tarif jelas tanpa biaya tersembunyi yang membingungkan.
-- **Sopir Profesional:** Berpengalaman, ramah, dan menguasai navigasi Jakarta dan sekitarnya.
-- **Responsif:** Tim admin yang siap membantu reservasi dan kebutuhan perjalanan Anda.`}
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 pt-6 border-t border-brand-100">
-            <div className="flex items-start space-x-3 p-4 rounded-xl bg-brand-50/60 border border-brand-100">
-              <div className="w-10 h-10 rounded-xl bg-brand-950 text-gold-400 flex items-center justify-center shrink-0">
-                <ShieldCheck className="w-5 h-5" />
-              </div>
-              <div>
-                <h3 className="font-bold text-sm text-brand-950">Legalitas &amp; Aman</h3>
-                <p className="text-xs text-brand-600 mt-1">
-                  Seluruh unit memiliki surat-surat kendaraan yang sah dan lengkap.
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-10">
+        <div className="bg-white rounded-xl border border-brand-200 p-6 sm:p-10 space-y-8">
+          {page?.content ? (
+            <div className="space-y-6">{renderStructuredContent(page.content)}</div>
+          ) : (
+            <div className="space-y-6">
+              <section className="space-y-2">
+                <h2 className="font-display text-xl font-semibold text-brand-950">
+                  Profil usaha
+                </h2>
+                <p className="text-sm sm:text-base text-brand-700 leading-relaxed">
+                  TJ Rentcar beroperasi di wilayah Jakarta untuk kebutuhan
+                  perjalanan personal, keluarga, antar jemput bandara, maupun
+                  operasional perusahaan.
                 </p>
-              </div>
+              </section>
+
+              <section className="space-y-2">
+                <h2 className="font-display text-xl font-semibold text-brand-950">
+                  Fokus layanan
+                </h2>
+                <p className="text-sm sm:text-base text-brand-700 leading-relaxed">
+                  Setiap reservasi ditangani langsung oleh admin operasional
+                  agar kondisi unit, jadwal penjemputan, dan rincian biaya
+                  disampaikan jelas sebelum keberangkatan.
+                </p>
+              </section>
+
+              <section className="space-y-2">
+                <h2 className="font-display text-xl font-semibold text-brand-950">
+                  Prinsip kerja
+                </h2>
+                <ul className="list-disc list-inside space-y-1.5 text-sm sm:text-base text-brand-700 leading-relaxed">
+                  <li>
+                    Pemeriksaan kondisi kabin dan mesin sebelum unit diserahkan.
+                  </li>
+                  <li>
+                    Rincian tarif dan syarat verifikasi lepas kunci dijelaskan
+                    sebelum konfirmasi.
+                  </li>
+                  <li>
+                    Pengemudi yang memahami rute Jakarta, ganjil-genap, dan
+                    akses bandara.
+                  </li>
+                </ul>
+              </section>
+            </div>
+          )}
+
+          <dl className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-6 border-t border-brand-200">
+            <div>
+              <dt className="text-xs font-semibold text-gold-700">01</dt>
+              <dd className="mt-1">
+                <h3 className="font-semibold text-sm text-brand-950">
+                  Legalitas kendaraan lengkap
+                </h3>
+                <p className="text-xs text-brand-600 mt-1 leading-relaxed">
+                  Seluruh unit beroperasi dengan dokumen kendaraan yang sah dan
+                  berlaku.
+                </p>
+              </dd>
             </div>
 
-            <div className="flex items-start space-x-3 p-4 rounded-xl bg-brand-50/60 border border-brand-100">
-              <div className="w-10 h-10 rounded-xl bg-brand-950 text-gold-400 flex items-center justify-center shrink-0">
-                <Car className="w-5 h-5" />
-              </div>
-              <div>
-                <h3 className="font-bold text-sm text-brand-950">Unit Bersih &amp; Prima</h3>
-                <p className="text-xs text-brand-600 mt-1">
-                  Kondisi kabin bersih dan mesin terawat secara berkala.
+            <div className="sm:border-l sm:border-brand-200 sm:pl-6">
+              <dt className="text-xs font-semibold text-gold-700">02</dt>
+              <dd className="mt-1">
+                <h3 className="font-semibold text-sm text-brand-950">
+                  Pengecekan sebelum jalan
+                </h3>
+                <p className="text-xs text-brand-600 mt-1 leading-relaxed">
+                  Kebersihan kabin serta kondisi mesin diperiksa secara berkala
+                  sebelum serah terima.
                 </p>
-              </div>
+              </dd>
             </div>
 
-            <div className="flex items-start space-x-3 p-4 rounded-xl bg-brand-50/60 border border-brand-100">
-              <div className="w-10 h-10 rounded-xl bg-brand-950 text-gold-400 flex items-center justify-center shrink-0">
-                <HeartHandshake className="w-5 h-5" />
-              </div>
-              <div>
-                <h3 className="font-bold text-sm text-brand-950">Pelayanan Ramah</h3>
-                <p className="text-xs text-brand-600 mt-1">
-                  Sopir beretika sopan serta admin yang sigap melayani reservasi.
+            <div className="sm:border-l sm:border-brand-200 sm:pl-6">
+              <dt className="text-xs font-semibold text-gold-700">03</dt>
+              <dd className="mt-1">
+                <h3 className="font-semibold text-sm text-brand-950">
+                  Konfirmasi resmi admin
+                </h3>
+                <p className="text-xs text-brand-600 mt-1 leading-relaxed">
+                  Setiap jadwal diperiksa ketersediaannya secara langsung agar
+                  tidak terjadi bentrok unit.
                 </p>
-              </div>
+              </dd>
             </div>
-          </div>
+          </dl>
         </div>
       </div>
     </div>
